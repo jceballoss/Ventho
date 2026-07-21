@@ -1,0 +1,459 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-05-23T00:00:00Z",
+  "title": "Design System: Ventho",
+  "extensions": {
+    "colorMeta": {
+      "fuego": {
+        "role": "primary",
+        "displayName": "Fuego",
+        "canonical": "oklch(0.50 0.18 25)",
+        "tonalRamp": [
+          "oklch(0.15 0.06 25)",
+          "oklch(0.25 0.12 25)",
+          "oklch(0.35 0.15 25)",
+          "oklch(0.42 0.17 25)",
+          "oklch(0.50 0.18 25)",
+          "oklch(0.58 0.17 25)",
+          "oklch(0.68 0.13 25)",
+          "oklch(0.80 0.08 25)",
+          "oklch(0.92 0.04 25)",
+          "oklch(0.96 0.02 25)"
+        ]
+      },
+      "fuego-deep": {
+        "role": "primary-variant",
+        "displayName": "Fuego Deep",
+        "canonical": "oklch(0.38 0.17 22)",
+        "tonalRamp": [
+          "oklch(0.12 0.06 22)",
+          "oklch(0.20 0.10 22)",
+          "oklch(0.28 0.14 22)",
+          "oklch(0.35 0.16 22)",
+          "oklch(0.38 0.17 22)",
+          "oklch(0.46 0.16 22)",
+          "oklch(0.56 0.13 22)",
+          "oklch(0.70 0.08 22)",
+          "oklch(0.88 0.04 22)",
+          "oklch(0.95 0.02 22)"
+        ]
+      },
+      "fuego-light": {
+        "role": "primary-surface",
+        "displayName": "Fuego Light",
+        "canonical": "oklch(0.96 0.02 22)",
+        "tonalRamp": [
+          "oklch(0.15 0.06 22)",
+          "oklch(0.30 0.12 22)",
+          "oklch(0.45 0.15 22)",
+          "oklch(0.60 0.14 22)",
+          "oklch(0.72 0.11 22)",
+          "oklch(0.82 0.07 22)",
+          "oklch(0.89 0.05 22)",
+          "oklch(0.93 0.03 22)",
+          "oklch(0.96 0.02 22)",
+          "oklch(0.98 0.01 22)"
+        ]
+      },
+      "steel-light": {
+        "role": "neutral-bg",
+        "displayName": "Steel Light",
+        "canonical": "oklch(0.985 0.002 270)",
+        "tonalRamp": [
+          "oklch(0.12 0.003 270)",
+          "oklch(0.25 0.005 270)",
+          "oklch(0.40 0.005 270)",
+          "oklch(0.55 0.005 270)",
+          "oklch(0.70 0.004 270)",
+          "oklch(0.82 0.003 270)",
+          "oklch(0.90 0.003 270)",
+          "oklch(0.95 0.002 270)",
+          "oklch(0.985 0.002 270)",
+          "oklch(0.995 0.001 270)"
+        ]
+      },
+      "steel": {
+        "role": "neutral-surface",
+        "displayName": "Steel",
+        "canonical": "oklch(0.955 0.003 270)",
+        "tonalRamp": [
+          "oklch(0.12 0.003 270)",
+          "oklch(0.25 0.005 270)",
+          "oklch(0.40 0.005 270)",
+          "oklch(0.55 0.005 270)",
+          "oklch(0.70 0.004 270)",
+          "oklch(0.82 0.003 270)",
+          "oklch(0.90 0.003 270)",
+          "oklch(0.935 0.003 270)",
+          "oklch(0.955 0.003 270)",
+          "oklch(0.975 0.002 270)"
+        ]
+      },
+      "steel-dark": {
+        "role": "neutral-border",
+        "displayName": "Steel Dark",
+        "canonical": "oklch(0.895 0.005 270)",
+        "tonalRamp": [
+          "oklch(0.12 0.005 270)",
+          "oklch(0.25 0.008 270)",
+          "oklch(0.40 0.007 270)",
+          "oklch(0.55 0.006 270)",
+          "oklch(0.70 0.006 270)",
+          "oklch(0.80 0.005 270)",
+          "oklch(0.86 0.005 270)",
+          "oklch(0.89 0.005 270)",
+          "oklch(0.895 0.005 270)",
+          "oklch(0.92 0.004 270)"
+        ]
+      },
+      "iron": {
+        "role": "neutral-secondary-text",
+        "displayName": "Iron",
+        "canonical": "oklch(0.55 0.01 260)",
+        "tonalRamp": [
+          "oklch(0.10 0.02 260)",
+          "oklch(0.20 0.015 260)",
+          "oklch(0.30 0.013 260)",
+          "oklch(0.40 0.012 260)",
+          "oklch(0.55 0.01 260)",
+          "oklch(0.65 0.008 260)",
+          "oklch(0.75 0.006 260)",
+          "oklch(0.85 0.005 260)",
+          "oklch(0.93 0.003 260)",
+          "oklch(0.97 0.002 260)"
+        ]
+      },
+      "charcoal": {
+        "role": "neutral-primary-text",
+        "displayName": "Charcoal",
+        "canonical": "oklch(0.15 0.01 60)",
+        "tonalRamp": [
+          "oklch(0.07 0.015 60)",
+          "oklch(0.10 0.012 60)",
+          "oklch(0.15 0.01 60)",
+          "oklch(0.25 0.008 60)",
+          "oklch(0.40 0.007 60)",
+          "oklch(0.55 0.006 60)",
+          "oklch(0.70 0.005 60)",
+          "oklch(0.85 0.003 60)",
+          "oklch(0.93 0.002 60)",
+          "oklch(0.97 0.001 60)"
+        ]
+      },
+      "ink": {
+        "role": "neutral-strongest-text",
+        "displayName": "Ink",
+        "canonical": "oklch(0.07 0.01 40)",
+        "tonalRamp": [
+          "oklch(0.03 0.015 40)",
+          "oklch(0.05 0.012 40)",
+          "oklch(0.07 0.01 40)",
+          "oklch(0.15 0.008 40)",
+          "oklch(0.30 0.007 40)",
+          "oklch(0.50 0.006 40)",
+          "oklch(0.70 0.005 40)",
+          "oklch(0.85 0.003 40)",
+          "oklch(0.93 0.002 40)",
+          "oklch(0.97 0.001 40)"
+        ]
+      },
+      "status-new": {
+        "role": "status",
+        "displayName": "Status New",
+        "canonical": "oklch(0.45 0.20 260)",
+        "tonalRamp": [
+          "oklch(0.15 0.08 260)",
+          "oklch(0.25 0.14 260)",
+          "oklch(0.35 0.18 260)",
+          "oklch(0.45 0.20 260)",
+          "oklch(0.55 0.19 260)",
+          "oklch(0.65 0.16 260)",
+          "oklch(0.75 0.11 260)",
+          "oklch(0.85 0.07 260)",
+          "oklch(0.93 0.04 260)",
+          "oklch(0.97 0.02 260)"
+        ]
+      },
+      "status-paid": {
+        "role": "status",
+        "displayName": "Status Paid",
+        "canonical": "oklch(0.65 0.15 75)",
+        "tonalRamp": [
+          "oklch(0.15 0.06 75)",
+          "oklch(0.30 0.10 75)",
+          "oklch(0.42 0.13 75)",
+          "oklch(0.50 0.14 75)",
+          "oklch(0.65 0.15 75)",
+          "oklch(0.75 0.12 75)",
+          "oklch(0.83 0.08 75)",
+          "oklch(0.90 0.05 75)",
+          "oklch(0.95 0.03 75)",
+          "oklch(0.98 0.01 75)"
+        ]
+      },
+      "status-preparing": {
+        "role": "status",
+        "displayName": "Status Preparing",
+        "canonical": "oklch(0.60 0.19 55)",
+        "tonalRamp": [
+          "oklch(0.15 0.07 55)",
+          "oklch(0.25 0.12 55)",
+          "oklch(0.35 0.16 55)",
+          "oklch(0.45 0.18 55)",
+          "oklch(0.60 0.19 55)",
+          "oklch(0.70 0.16 55)",
+          "oklch(0.80 0.10 55)",
+          "oklch(0.88 0.06 55)",
+          "oklch(0.94 0.03 55)",
+          "oklch(0.98 0.01 55)"
+        ]
+      },
+      "status-ready": {
+        "role": "status",
+        "displayName": "Status Ready",
+        "canonical": "oklch(0.52 0.15 145)",
+        "tonalRamp": [
+          "oklch(0.15 0.06 145)",
+          "oklch(0.25 0.10 145)",
+          "oklch(0.35 0.13 145)",
+          "oklch(0.45 0.15 145)",
+          "oklch(0.52 0.15 145)",
+          "oklch(0.60 0.13 145)",
+          "oklch(0.70 0.10 145)",
+          "oklch(0.82 0.06 145)",
+          "oklch(0.92 0.03 145)",
+          "oklch(0.97 0.01 145)"
+        ]
+      },
+      "status-cancelled": {
+        "role": "status",
+        "displayName": "Status Cancelled",
+        "canonical": "oklch(0.50 0.20 25)",
+        "tonalRamp": [
+          "oklch(0.15 0.08 25)",
+          "oklch(0.25 0.12 25)",
+          "oklch(0.35 0.16 25)",
+          "oklch(0.42 0.18 25)",
+          "oklch(0.50 0.20 25)",
+          "oklch(0.58 0.17 25)",
+          "oklch(0.68 0.13 25)",
+          "oklch(0.80 0.08 25)",
+          "oklch(0.92 0.04 25)",
+          "oklch(0.97 0.02 25)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Landing page hero text. Used once per surface at most."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles, section headings, the primary question each screen answers."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card headers, subsection labels, order summaries."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Product names, descriptions, form labels, order details. Capped at 65-75ch for prose."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Status badges, metadata, timestamps, orientation markers."
+      }
+    },
+    "shadows": [
+      {
+        "name": "rest",
+        "value": "0 1px 2px rgba(12, 10, 9, 0.04)",
+        "purpose": "Minimum presence. Cards at rest, input fields, quiet layer."
+      },
+      {
+        "name": "lift",
+        "value": "0 2px 8px rgba(12, 10, 9, 0.08)",
+        "purpose": "Hover states, active order cards, elements that respond to touch."
+      },
+      {
+        "name": "float",
+        "value": "0 4px 16px rgba(12, 10, 9, 0.12)",
+        "purpose": "Dropdowns, popovers, floating cart button."
+      },
+      {
+        "name": "raised",
+        "value": "0 8px 32px rgba(12, 10, 9, 0.16)",
+        "purpose": "Modals and overlays. Highest elevation, used rarely."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-standard",
+        "value": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Default easing for state transitions (hover, focus, active)."
+      },
+      {
+        "name": "ease-out-quart",
+        "value": "cubic-bezier(0.25, 1, 0.5, 1)",
+        "purpose": "Content entering visibility: dropdowns, toasts, cards appearing."
+      },
+      {
+        "name": "duration-fast",
+        "value": "150ms",
+        "purpose": "Color changes, opacity, small state feedback."
+      },
+      {
+        "name": "duration-medium",
+        "value": "250ms",
+        "purpose": "Transforms, position shifts, dropdown open/close."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main call-to-action. Fuego background, white text, confident shape. One per screen unless secondary actions exist.",
+      "html": "<button class=\"ds-btn-primary\">Realizar pedido</button>",
+      "css": ".ds-btn-primary { background: #C23628; color: #FFFFFF; padding: 10px 20px; border: none; border-radius: 10px; font-family: 'Geist Variable', system-ui, sans-serif; font-size: 0.875rem; font-weight: 500; line-height: 1.5; min-height: 44px; cursor: pointer; transition: background 150ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-primary:hover { background: #9A1E12; } .ds-btn-primary:focus-visible { outline: 2px solid #C23628; outline-offset: 2px; } .ds-btn-primary:active { background: #7A1810; } .ds-btn-primary:disabled { background: #E5E7EB; color: rgba(107, 114, 128, 0.5); cursor: not-allowed; }"
+    },
+    {
+      "name": "Primary Button Hover",
+      "kind": "button",
+      "refersTo": "button-primary-hover",
+      "description": "Hover and pressed state. Darker Fuego, same shape, same confidence.",
+      "html": "<button class=\"ds-btn-primary-hover\">Realizar pedido</button>",
+      "css": ".ds-btn-primary-hover { background: #9A1E12; color: #FFFFFF; padding: 10px 20px; border: none; border-radius: 10px; font-family: 'Geist Variable', system-ui, sans-serif; font-size: 0.875rem; font-weight: 500; line-height: 1.5; min-height: 44px; cursor: pointer; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Alternative action. Steel background, dark text, visible border. Used alongside primary when two actions are needed.",
+      "html": "<button class=\"ds-btn-secondary\">Cancelar</button>",
+      "css": ".ds-btn-secondary { background: #F3F4F6; color: #1C1917; padding: 10px 20px; border: 1px solid #E5E7EB; border-radius: 10px; font-family: 'Geist Variable', system-ui, sans-serif; font-size: 0.875rem; font-weight: 500; line-height: 1.5; min-height: 44px; cursor: pointer; transition: background 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-secondary:hover { background: #E5E7EB; } .ds-btn-secondary:focus-visible { outline: 2px solid #C23628; outline-offset: 2px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Low-emphasis action. Transparent at rest, border on hover. Used inside cards and for navigation, never as the main action.",
+      "html": "<button class=\"ds-btn-ghost\">Volver</button>",
+      "css": ".ds-btn-ghost { background: transparent; color: #6B7280; padding: 10px 20px; border: 1px solid transparent; border-radius: 10px; font-family: 'Geist Variable', system-ui, sans-serif; font-size: 0.875rem; font-weight: 500; line-height: 1.5; min-height: 44px; cursor: pointer; transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-ghost:hover { border-color: #E5E7EB; background: #F3F4F6; } .ds-btn-ghost:focus-visible { outline: 2px solid #C23628; outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input-default",
+      "description": "Form input field. White background, steel border, 44px touch height. Focus shifts border to Fuego.",
+      "html": "<input class=\"ds-input\" placeholder=\"Nombre para retirar\" type=\"text\">",
+      "css": ".ds-input { background: #FFFFFF; color: #0C0A09; padding: 10px 14px; border: 1px solid #E5E7EB; border-radius: 10px; font-family: 'Geist Variable', system-ui, sans-serif; font-size: 0.875rem; line-height: 1.5; min-height: 44px; width: 100%; box-sizing: border-box; transition: border-color 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-input:focus { outline: none; border: 2px solid #C23628; padding: 9px 13px; } .ds-input::placeholder { color: #6B7280; } .ds-input:disabled { background: #F3F4F6; color: rgba(107, 114, 128, 0.5); cursor: not-allowed; }"
+    },
+    {
+      "name": "Navigation Item",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Sidebar nav item at rest. Iron text, transparent background.",
+      "html": "<a class=\"ds-nav-item\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\"></rect><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\"></rect><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\"></rect><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\"></rect></svg><span>Pedidos</span></a>",
+      "css": ".ds-nav-item { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 10px; color: #6B7280; text-decoration: none; font-family: 'Geist Variable', system-ui, sans-serif; font-size: 0.875rem; font-weight: 500; line-height: 1.5; transition: background 150ms cubic-bezier(0.4, 0, 0.2, 1), color 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-nav-item:hover { background: #F3F4F6; color: #1C1917; }"
+    },
+    {
+      "name": "Active Navigation Item",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "Active sidebar nav item. Fuego background, white text. The only place Fuego fills an entire row.",
+      "html": "<a class=\"ds-nav-item-active\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\"></rect><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\"></rect><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\"></rect><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\"></rect></svg><span>Pedidos</span></a>",
+      "css": ".ds-nav-item-active { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 10px; background: #C23628; color: #FFFFFF; text-decoration: none; font-family: 'Geist Variable', system-ui, sans-serif; font-size: 0.875rem; font-weight: 500; line-height: 1.5; }"
+    },
+    {
+      "name": "Card Surface",
+      "kind": "card",
+      "refersTo": "card-surface",
+      "description": "Container for order cards, form sections, and content blocks. White on steel-light background, 14px radius, 16px padding.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-title\">Pedido #12</div><div class=\"ds-card-body\">Juan Pérez</div></div>",
+      "css": ".ds-card { background: #FFFFFF; color: #0C0A09; padding: 16px; border-radius: 14px; box-shadow: 0 1px 2px rgba(12, 10, 9, 0.04); transition: box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1), background 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-card:hover { box-shadow: 0 2px 8px rgba(12, 10, 9, 0.08); } .ds-card-title { font-family: 'Geist Variable', system-ui, sans-serif; font-size: 1.125rem; font-weight: 600; line-height: 1.3; color: #1C1917; } .ds-card-body { font-family: 'Geist Variable', system-ui, sans-serif; font-size: 0.875rem; font-weight: 400; line-height: 1.5; color: #6B7280; margin-top: 4px; }"
+    },
+    {
+      "name": "Order Card",
+      "kind": "custom",
+      "refersTo": "order-card",
+      "description": "The signature component. Scannable in under 1 second by kitchen staff. Compact, dense, entire card clickable.",
+      "html": "<div class=\"ds-order-card\"><div class=\"ds-order-card-header\"><span class=\"ds-order-number\">#12</span><span class=\"ds-order-time\">2m</span></div><p class=\"ds-order-name\">Juan Pérez</p><p class=\"ds-order-items\">3 items</p><p class=\"ds-order-total\">$4.500</p></div>",
+      "css": ".ds-order-card { background: #FFFFFF; color: #0C0A09; padding: 12px; border-radius: 10px; box-shadow: 0 1px 2px rgba(12, 10, 9, 0.04); cursor: pointer; transition: box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1), background 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-order-card:hover { box-shadow: 0 2px 8px rgba(12, 10, 9, 0.08); } .ds-order-card:active { background: #F3F4F6; } .ds-order-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; } .ds-order-number { font-family: 'Geist Variable', system-ui, sans-serif; font-size: 0.875rem; font-weight: 600; color: #1C1917; } .ds-order-time { font-family: 'Geist Variable', system-ui, sans-serif; font-size: 0.625rem; font-weight: 500; color: #6B7280; letter-spacing: 0.02em; } .ds-order-name { font-family: 'Geist Variable', system-ui, sans-serif; font-size: 0.875rem; font-weight: 400; color: #0C0A09; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-order-items { font-family: 'Geist Variable', system-ui, sans-serif; font-size: 0.75rem; font-weight: 400; color: #6B7280; } .ds-order-total { font-family: 'Geist Variable', system-ui, sans-serif; font-size: 0.875rem; font-weight: 500; color: #1C1917; margin-top: 4px; }"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "status-badge",
+      "description": "Compact status indicator. Pill-shaped, light tint background, saturated text. Communicates order state alongside position and icon.",
+      "html": "<span class=\"ds-badge ds-badge-new\">Nuevo</span>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 9999px; font-family: 'Geist Variable', system-ui, sans-serif; font-size: 0.75rem; font-weight: 500; line-height: 1.5; letter-spacing: 0.02em; } .ds-badge-new { background: rgba(37, 99, 235, 0.1); color: #2563EB; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "El Camino Corto",
+    "overview": "The shortcut someone shows you when they know the neighborhood. No detours, no decorative stops, just the most direct line to where you need to be. Every element is placed by someone who respects your time, because the people using this are in a hurry: a cook checking orders between flames, a waiter scanning status from across the pass, a customer who wants to order and get back to their conversation.\n\nThe visual system follows the same logic. Color carries state and action, not mood. Typography carries hierarchy, not personality. Shadows indicate where you can press and where things land, not depth for its own sake. The accent color, Fuego, earns its Committed role: it marks primary actions, active navigation, and critical status, and disappears everywhere else. Restraint is the workspace; commitment is the tool.",
+    "keyCharacteristics": [
+      "Fuego Red as the single committed accent, carrying action and status",
+      "Steel-toned neutral palette with cool micro-tint, no warmth in the background",
+      "Tactile, confident controls with visible edges, never ghostly",
+      "Status vocabulary in four named colors, never relying on Fuego alone",
+      "One font family, weight and size do the work"
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "Fuego appears on primary actions, active navigation, and the session toggle. It does not appear as decoration, section dividers, or background fills. When every element is red, none of them are urgent.",
+        "section": "colors"
+      },
+      {
+        "name": "The Status Independence Rule",
+        "body": "Status colors are a separate vocabulary. They never substitute for Fuego, and Fuego never substitutes for them. A red 'cancelled' badge and a Fuego 'place order' button coexist; context makes them unambiguous.",
+        "section": "colors"
+      },
+      {
+        "name": "The Scale Contrast Rule",
+        "body": "Every step in the hierarchy must be at least 1.25x the step below. If two adjacent levels look the same, move one.",
+        "section": "typography"
+      },
+      {
+        "name": "The Fixed Size Rule",
+        "body": "Product UI uses fixed rem sizes, not fluid clamp(). A headline in a sidebar must read the same as a headline on a full-width page. Consistency IS the affordance.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Surfaces are flat at rest. Shadows appear only as a response to state: hover, focus, elevation, overlay. A card on the dashboard at rest has no shadow; a card being dragged or selected gets Lift.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use Fuego for primary actions only: the main CTA, the active nav item, the session toggle. Its scarcity makes it unmistakable.",
+      "Do rely on position, icon, and label for status, with color as reinforcement. A 'new' order is in the left column, has a clipboard icon, and wears blue; all three signals, never just the blue.",
+      "Do keep 44px minimum touch targets on every interactive element. Kitchen hands are not precision instruments.",
+      "Do use steel-cool neutrals for backgrounds. The cool micro-tint avoids the warm beige that reads as 'generic food app.'",
+      "Do let shadows indicate state changes. A card that lifts on hover says 'I am tappable' without words.",
+      "Do cap body text at 65-75ch. Long menu descriptions wrap; short labels don't.",
+      "Do use fixed rem sizes for product typography. A headline in the sidebar is the same size as a headline on the full page.",
+      "Do make status colors tints for badges (light background, saturated text) and full saturation for icons and dots. Never full saturation as badge background."
+    ],
+    "donts": [
+      "Don't use Fuego as decoration, section dividers, or background fills. When everything is red, nothing is urgent.",
+      "Don't use warm beige (#FFF8F0, cream, ivory) as a background. That territory belongs to Rappi and PedidosYa.",
+      "Don't shade or blend Fuego with gradients. Flat color, committed, no decoration.",
+      "Don't use shadows at rest for cards on the Kanban. Save Lift for hover and selection.",
+      "Don't pair Fuego with a second accent color on the same surface. Status colors are structural, not decorative.",
+      "Don't use display fonts, serifs, or monospace in the product UI. Geist Variable at different weights and sizes is the complete vocabulary.",
+      "Don't add promotional banners, gamified elements, or notification badges that compete with order status indicators.",
+      "Don't rely on color alone for any critical information. The order board must work for someone with deuteranopia scanning across a steamy kitchen."
+    ]
+  }
+}

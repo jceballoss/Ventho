@@ -1,0 +1,74 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  ogImage?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title = "Ventho — Licitaciones para eventos",
+  description = "Encuentra licitaciones abiertas de productoras de eventos y postúlate como proveedor gastronómico.",
+  canonical,
+  ogImage,
+  jsonLd,
+} = Astro.props;
+
+const canonicalUrl = canonical ?? Astro.url.href;
+const ogImageUrl = ogImage ?? new URL("/og-default.svg", Astro.site ?? Astro.url).href;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {jsonLd && (
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    )}
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <header class="border-b border-border bg-white/80 backdrop-blur">
+      <div class="container-page flex h-14 items-center justify-between">
+        <a href="/" class="text-lg font-semibold tracking-tight">Ventho</a>
+        <nav class="flex items-center gap-4 text-sm">
+          <a href="/licitaciones" class="text-muted hover:text-foreground">
+            Licitaciones
+          </a>
+          <a
+            href="https://app.ventho.com/sign-up"
+            class="btn-primary hidden sm:inline-flex"
+          >
+            Crear cuenta
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1 py-10">
+      <slot />
+    </main>
+
+    <footer class="border-t border-border py-8 text-sm text-muted">
+      <div class="container-page flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <p>© {new Date().getFullYear()} Ventho</p>
+        <p>Licitaciones públicas para proveedores de eventos.</p>
+      </div>
+    </footer>
+  </body>
+</html>

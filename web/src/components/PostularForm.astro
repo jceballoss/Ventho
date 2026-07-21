@@ -1,0 +1,116 @@
+---
+interface Props {
+  licitacion: {
+    slug: string;
+    title?: string;
+    status: "published" | "closed";
+    deadline?: number;
+    acceptsApplications: boolean;
+  };
+  eventName: string;
+  success?: boolean;
+  error?: string;
+}
+
+const { licitacion, eventName, success = false, error } = Astro.props;
+const title = licitacion.title?.trim() || `Licitación — ${eventName}`;
+---
+
+<section id="postular" class="card scroll-mt-24">
+  <h2 class="text-xl font-semibold">Postúlate como proveedor</h2>
+  <p class="mt-1 text-sm text-muted">
+    Completa el formulario. No necesitas crear una cuenta.
+  </p>
+
+  {success ? (
+    <div class="mt-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-900">
+      ¡Postulación enviada! La productora va a revisar tu propuesta y te contactará por email.
+    </div>
+  ) : licitacion.acceptsApplications ? (
+    <form method="post" action="/api/postular" class="mt-5 space-y-4">
+      <input type="hidden" name="slug" value={licitacion.slug} />
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="block space-y-1.5">
+          <span class="text-sm font-medium">Nombre *</span>
+          <input
+            type="text"
+            name="contactName"
+            required
+            autocomplete="name"
+            class="field"
+            placeholder="Tu nombre"
+          />
+        </label>
+        <label class="block space-y-1.5">
+          <span class="text-sm font-medium">Empresa</span>
+          <input
+            type="text"
+            name="companyName"
+            autocomplete="organization"
+            class="field"
+            placeholder="Nombre del comercio"
+          />
+        </label>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="block space-y-1.5">
+          <span class="text-sm font-medium">Email *</span>
+          <input
+            type="email"
+            name="contactEmail"
+            required
+            autocomplete="email"
+            class="field"
+            placeholder="tu@email.com"
+          />
+        </label>
+        <label class="block space-y-1.5">
+          <span class="text-sm font-medium">Teléfono</span>
+          <input
+            type="tel"
+            name="contactPhone"
+            autocomplete="tel"
+            class="field"
+            placeholder="+54 11 ..."
+          />
+        </label>
+      </div>
+
+      <label class="block space-y-1.5">
+        <span class="text-sm font-medium">Mensaje</span>
+        <textarea
+          name="message"
+          rows={4}
+          class="field resize-y min-h-24"
+          placeholder="Contanos qué ofrecés y por qué te interesa este evento..."
+        />
+      </label>
+
+      <!-- Honeypot anti-spam -->
+      <label class="hidden" aria-hidden="true">
+        <span>Website</span>
+        <input type="text" name="website" tabindex="-1" autocomplete="off" />
+      </label>
+
+      {error && (
+        <p class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          {error}
+        </p>
+      )}
+
+      <button type="submit" class="btn-primary w-full sm:w-auto">
+        Enviar postulación
+      </button>
+    </form>
+  ) : (
+    <p class="mt-4 rounded-lg border border-border bg-accent px-4 py-3 text-sm text-muted">
+      {licitacion.status === "closed"
+        ? "Esta licitación está cerrada y ya no acepta postulaciones."
+        : licitacion.deadline
+          ? "El plazo para postular venció."
+          : "Esta licitación no acepta postulaciones en este momento."}
+    </p>
+  )}
+</section>

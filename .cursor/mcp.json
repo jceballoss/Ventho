@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "engram": {
+      "command": "/opt/homebrew/bin/engram",
+      "args": ["mcp", "--tools=agent"],
+      "cwd": "/Users/gabrielvera/Documents/Personal proyects/ventho"
+    }
+  }
+}

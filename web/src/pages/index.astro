@@ -1,0 +1,54 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteUrl } from "../lib/format";
+---
+
+<BaseLayout
+  title="Ventho — Licitaciones para eventos"
+  description="Conectamos productoras de eventos con proveedores gastronómicos. Explora licitaciones abiertas y postúlate en minutos."
+  canonical={siteUrl("/")}
+>
+  <section class="container-page">
+    <div class="mx-auto max-w-3xl text-center">
+      <p class="mb-3 text-sm font-medium uppercase tracking-wider text-muted">
+        Marketplace de licitaciones
+      </p>
+      <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">
+        Encuentra licitaciones para tu negocio en eventos
+      </h1>
+      <p class="mx-auto mt-4 max-w-2xl text-lg text-muted">
+        Productoras publican licitaciones para festivales, ferias y eventos corporativos.
+        Postúlate como proveedor gastronómico sin crear una cuenta.
+      </p>
+      <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a href="/licitaciones" class="btn-primary px-8 py-3 text-base">
+          Ver licitaciones abiertas
+        </a>
+        <a href="https://app.ventho.com/sign-up" class="btn-outline px-8 py-3 text-base">
+          Soy productora
+        </a>
+      </div>
+    </div>
+
+    <div class="mx-auto mt-16 grid max-w-4xl gap-6 sm:grid-cols-3">
+      <article class="card text-left">
+        <h2 class="font-semibold">1. Explora</h2>
+        <p class="mt-2 text-sm text-muted">
+          Navega licitaciones publicadas con fecha del evento, ubicación y plazo para postular.
+        </p>
+      </article>
+      <article class="card text-left">
+        <h2 class="font-semibold">2. Postúlate</h2>
+        <p class="mt-2 text-sm text-muted">
+          Completa un formulario simple con tus datos de contacto y propuesta.
+        </p>
+      </article>
+      <article class="card text-left">
+        <h2 class="font-semibold">3. Conecta</h2>
+        <p class="mt-2 text-sm text-muted">
+          La productora revisa las postulaciones y te contacta si tu propuesta encaja.
+        </p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

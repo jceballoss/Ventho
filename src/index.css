@@ -1,0 +1,334 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@clerk/ui/themes/shadcn.css";
+@import "@fontsource-variable/geist";
+
+@utility scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Status vocabulary as utilities (e.g. bg-status-new, text-status-ready-light) */
+  --color-status-new: var(--status-new);
+  --color-status-new-light: var(--status-new-light);
+  --color-status-paid: var(--status-paid);
+  --color-status-paid-light: var(--status-paid-light);
+  --color-status-preparing: var(--status-preparing);
+  --color-status-preparing-light: var(--status-preparing-light);
+  --color-status-ready: var(--status-ready);
+  --color-status-ready-light: var(--status-ready-light);
+  --color-status-cancelled: var(--status-cancelled);
+  --color-status-cancelled-light: var(--status-cancelled-light);
+
+  /* Elevation utilities (shadow-rest, shadow-lift, shadow-float, shadow-raised) */
+  --shadow-rest: var(--shadow-rest);
+  --shadow-lift: var(--shadow-lift);
+  --shadow-float: var(--shadow-float);
+  --shadow-raised: var(--shadow-raised);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --font-sans: 'Geist Variable', sans-serif;
+  --font-mono: var(--font-mono);
+
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+  :root {
+    /* Ventho surface tokens — Steel-toned neutrals with cool micro-tint */
+    --background: oklch(0.985 0.002 270);
+    --foreground: oklch(0.15 0.01 60);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.15 0.01 60);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.15 0.01 60);
+
+    /* Fuego — the one committed accent */
+    --primary: oklch(0.50 0.18 25);
+    --primary-foreground: oklch(1 0 0);
+
+    /* Secondary — muted surface */
+    --secondary: oklch(0.955 0.003 270);
+    --secondary-foreground: oklch(0.15 0.01 60);
+
+    /* Muted — recessive text and backgrounds */
+    --muted: oklch(0.955 0.003 270);
+    --muted-foreground: oklch(0.55 0.01 260);
+
+    /* Accent — Fuego's subtle wash for hover states */
+    --accent: oklch(0.96 0.02 22);
+    --accent-foreground: oklch(0.38 0.17 22);
+
+    /* Destructive — uses Status Cancelled energy */
+    --destructive: oklch(0.50 0.20 25);
+    --destructive-foreground: oklch(1 0 0);
+
+    /* Borders and inputs */
+    --border: oklch(0.895 0.005 270);
+    --input: oklch(0.895 0.005 270);
+
+    /* Focus ring — Fuego */
+    --ring: oklch(0.50 0.18 25);
+
+    /* Radius — 10px (DESIGN.md rounded.md) */
+    --radius: 0.625rem;
+
+    /* Charts — kept generic, not in brand scope */
+    --chart-1: oklch(0.50 0.18 25);
+    --chart-2: oklch(0.45 0.20 260);
+    --chart-3: oklch(0.60 0.19 55);
+    --chart-4: oklch(0.52 0.15 145);
+    --chart-5: oklch(0.65 0.15 75);
+
+    /* Sidebar — Steel-toned */
+    --sidebar: oklch(0.955 0.003 270);
+    --sidebar-foreground: oklch(0.15 0.01 60);
+    --sidebar-primary: oklch(0.50 0.18 25);
+    --sidebar-primary-foreground: oklch(1 0 0);
+    --sidebar-accent: oklch(0.96 0.02 22);
+    --sidebar-accent-foreground: oklch(0.38 0.17 22);
+    --sidebar-border: oklch(0.895 0.005 270);
+    --sidebar-ring: oklch(0.50 0.18 25);
+
+    /* Status color tokens — independent vocabulary */
+    --status-new: oklch(0.45 0.20 260);
+    --status-new-light: oklch(0.95 0.03 260);
+    --status-paid: oklch(0.65 0.15 75);
+    --status-paid-light: oklch(0.95 0.03 75);
+    --status-preparing: oklch(0.60 0.19 55);
+    --status-preparing-light: oklch(0.95 0.03 55);
+    --status-ready: oklch(0.52 0.15 145);
+    --status-ready-light: oklch(0.95 0.03 145);
+    --status-cancelled: oklch(0.50 0.20 25);
+    --status-cancelled-light: oklch(0.95 0.03 25);
+
+    /* Shadow elevation scale — Ink-tinted, soft and tactile */
+    --shadow-rest: 0 1px 2px oklch(0.07 0.01 40 / 0.04);
+    --shadow-lift: 0 2px 8px oklch(0.07 0.01 40 / 0.08);
+    --shadow-float: 0 4px 16px oklch(0.07 0.01 40 / 0.12);
+    --shadow-raised: 0 8px 32px oklch(0.07 0.01 40 / 0.16);
+
+    /* Font weights — Clerk shadcn theme */
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+
+    /* Motion — product register: 150–250ms, ease-out-quart */
+    --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+    --duration-fast: 150ms;
+    --duration-normal: 200ms;
+    --duration-panel: 250ms;
+  }
+
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  html {
+    @apply font-sans;
+  }
+}
+
+@keyframes accordion-down {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+
+@keyframes accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+  }
+}
+
+/* ── Stack Navigator Transitions ── */
+
+@keyframes slide-in-from-right {
+  from {
+    transform: translateX(20%);
+    opacity: 0.85;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slide-in-from-left {
+  from {
+    transform: translateX(-20%);
+    opacity: 0.85;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes stack-crossfade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes view-crossfade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.stack-page {
+  animation-fill-mode: both;
+}
+
+.stack-page[data-direction="forward"] {
+  animation-name: slide-in-from-right;
+}
+
+.stack-page[data-direction="back"] {
+  animation-name: slide-in-from-left;
+}
+
+.stack-page[data-direction="crossfade"] {
+  animation-name: stack-crossfade-in;
+}
+
+/* -- Micro-interaction utilities -- */
+
+@keyframes press-scale {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+
+@keyframes cart-pulse {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+@keyframes fade-slide-exit {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+
+.animate-press {
+  animation: press-scale 200ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.animate-cart-pulse {
+  animation: cart-pulse 300ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.animate-fade-slide-exit {
+  animation: fade-slide-exit 200ms cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+@keyframes panel-content-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-panel-content-in {
+  animation: panel-content-in var(--duration-normal) var(--ease-out-quart) both;
+}
+
+.animate-view-crossfade {
+  animation: view-crossfade var(--duration-fast) var(--ease-out-quart) both;
+}
+
+/* ── Reduced Motion ── */
+
+@media (prefers-reduced-motion: reduce) {
+  .stack-page,
+  .stack-page[data-direction="forward"],
+  .stack-page[data-direction="back"],
+  .stack-page[data-direction="crossfade"] {
+    animation: none !important;
+    animation-duration: 0.01ms !important;
+  }
+
+  .animate-press,
+  .animate-cart-pulse,
+  .animate-fade-slide-exit,
+  .animate-panel-content-in,
+  .animate-view-crossfade {
+    animation: none !important;
+  }
+}

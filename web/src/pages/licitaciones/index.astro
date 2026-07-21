@@ -1,0 +1,77 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { api, getConvexClient } from "../../lib/convex";
+import {
+  formatDateTime,
+  licitacionTitle,
+  siteUrl,
+  truncate,
+} from "../../lib/format";
+
+const convex = getConvexClient();
+const licitaciones = await convex.query(api.licitaciones.listPublic, {});
+---
+
+<BaseLayout
+  title="Licitaciones abiertas | Ventho"
+  description="Listado de licitaciones publicadas por productoras de eventos. Postúlate como proveedor gastronómico."
+  canonical={siteUrl("/licitaciones")}
+>
+  <section class="container-page">
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold tracking-tight">Licitaciones abiertas</h1>
+      <p class="mt-2 text-muted">
+        {licitaciones.length === 0
+          ? "No hay licitaciones publicadas en este momento."
+          : `${licitaciones.length} licitación${licitaciones.length === 1 ? "" : "es"} disponible${licitaciones.length === 1 ? "" : "s"}.`}
+      </p>
+    </div>
+
+    {licitaciones.length === 0 ? (
+      <div class="card text-center py-12">
+        <p class="text-muted">Vuelve pronto — las productoras publican nuevas licitaciones aquí.</p>
+        <a href="/" class="btn-outline mt-4 inline-flex">Volver al inicio</a>
+      </div>
+    ) : (
+      <ul class="space-y-4">
+        {licitaciones.map((lic) => {
+          const title = licitacionTitle(lic.title, lic.event.name);
+          return (
+            <li>
+              <a href={`/licitaciones/${lic.slug}`} class="card block transition hover:border-neutral-300 hover:shadow-md">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div class="min-w-0 flex-1">
+                    <h2 class="text-lg font-semibold">{title}</h2>
+                    <p class="mt-1 text-sm text-muted">
+                      {lic.productoraName} · {lic.event.name}
+                    </p>
+                  </div>
+                  <span class="badge-open">Abierta</span>
+                </div>
+                <p class="mt-3 text-sm text-muted line-clamp-2">
+                  {truncate(lic.body, 200)}
+                </p>
+                <dl class="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted">
+                  <div>
+                    <dt class="inline font-medium text-foreground">Evento: </dt>
+                    <dd class="inline">{formatDateTime(lic.event.startsAt)}</dd>
+                  </div>
+                  <div>
+                    <dt class="inline font-medium text-foreground">Lugar: </dt>
+                    <dd class="inline">{lic.event.address}</dd>
+                  </div>
+                  {lic.deadline && (
+                    <div>
+                      <dt class="inline font-medium text-foreground">Cierra: </dt>
+                      <dd class="inline">{formatDateTime(lic.deadline)}</dd>
+                    </div>
+                  )}
+                </dl>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    )}
+  </section>
+</BaseLayout>

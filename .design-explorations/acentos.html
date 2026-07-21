@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px;
+    font-family: "Inter", system-ui, sans-serif;
+    background: #ffffff; color: #1c1917;
+    width: 1180px;
+  }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.02em; }
+  p.sub { margin: 0 0 24px; color: #6b7280; font-size: 13px; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .card { border: 1px solid #e5e7eb; border-radius: 14px; overflow: hidden; display: grid; grid-template-columns: 120px 1fr; }
+  .chip { min-height: 132px; }
+  .body { padding: 14px 16px; }
+  .name { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+  .val { font-size: 11px; color: #6b7280; font-family: ui-monospace, monospace; margin-top: 2px; }
+  .desc { font-size: 12px; color: #57534e; margin: 8px 0 12px; line-height: 1.4; }
+  .samples { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn { color: #fff; font-size: 13px; font-weight: 650; padding: 8px 14px; border-radius: 10px; }
+  .navpill { font-size: 12px; font-weight: 650; padding: 6px 12px; border-radius: 8px; }
+  .ghost { font-size: 13px; font-weight: 650; padding: 7px 13px; border-radius: 10px; background: transparent; border: 1px solid currentColor; }
+  .note { font-size: 10.5px; color: #b91c1c; margin-top: 8px; }
+</style>
+</head>
+<body>
+  <h1>Ventho — Candidatos de color de acento</h1>
+  <p class="sub">Cada acento mostrado como color sólido y como botón primario · pastilla de nav activa · botón fantasma.</p>
+  <div class="grid">
+
+    <!-- 1 Fuego -->
+    <div class="card">
+      <div class="chip" style="background:oklch(50% 0.18 25)"></div>
+      <div class="body">
+        <div class="name">1 · Fuego (rojo de marca)</div>
+        <div class="val">oklch(50% .18 25) · #C23628</div>
+        <div class="desc">El rojo actual del DESIGN.md. Limpio, confiado, "fuego" sin ser naranja. Lo que ya tenías.</div>
+        <div class="samples">
+          <span class="btn" style="background:oklch(50% 0.18 25)">Nuevo pedido</span>
+          <span class="navpill" style="background:oklch(50% 0.18 25);color:#fff">Pedidos</span>
+          <span class="ghost" style="color:oklch(50% 0.18 25)">Editar</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 Terracota -->
+    <div class="card">
+      <div class="chip" style="background:oklch(60% 0.14 42)"></div>
+      <div class="body">
+        <div class="name">2 · Brasa / Terracota (C actual)</div>
+        <div class="val">oklch(60% .14 42)</div>
+        <div class="desc">Rojo-naranja terroso. Cálido y artesanal, pero el que sentiste "muy naranja".</div>
+        <div class="samples">
+          <span class="btn" style="background:oklch(60% 0.14 42)">Nuevo pedido</span>
+          <span class="navpill" style="background:oklch(60% 0.14 42);color:#fff">Pedidos</span>
+          <span class="ghost" style="color:oklch(52% 0.16 38)">Editar</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 Paprika -->
+    <div class="card">
+      <div class="chip" style="background:oklch(56% 0.17 33)"></div>
+      <div class="body">
+        <div class="name">3 · Pimentón / Paprika</div>
+        <div class="val">oklch(56% .17 33)</div>
+        <div class="desc">Punto medio entre Fuego y terracota: cálido pero más saturado y rojo. Apetito sin ser naranja.</div>
+        <div class="samples">
+          <span class="btn" style="background:oklch(56% 0.17 33)">Nuevo pedido</span>
+          <span class="navpill" style="background:oklch(56% 0.17 33);color:#fff">Pedidos</span>
+          <span class="ghost" style="color:oklch(50% 0.17 33)">Editar</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 Vino -->
+    <div class="card">
+      <div class="chip" style="background:oklch(45% 0.14 18)"></div>
+      <div class="body">
+        <div class="name">4 · Vino / Burdeos</div>
+        <div class="val">oklch(45% .14 18)</div>
+        <div class="desc">Rojo profundo, sofisticado, gastronómico (vino). Premium y serio, menos "fast food".</div>
+        <div class="samples">
+          <span class="btn" style="background:oklch(45% 0.14 18)">Nuevo pedido</span>
+          <span class="navpill" style="background:oklch(45% 0.14 18);color:#fff">Pedidos</span>
+          <span class="ghost" style="color:oklch(45% 0.14 18)">Editar</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 Verde herbal -->
+    <div class="card">
+      <div class="chip" style="background:oklch(52% 0.12 155)"></div>
+      <div class="body">
+        <div class="name">5 · Verde hoja / herbal</div>
+        <div class="val">oklch(52% .12 155)</div>
+        <div class="desc">Fresco, natural, cocina. Se diferencia de TODA app de comida roja.</div>
+        <div class="samples">
+          <span class="btn" style="background:oklch(52% 0.12 155)">Nuevo pedido</span>
+          <span class="navpill" style="background:oklch(52% 0.12 155);color:#fff">Pedidos</span>
+          <span class="ghost" style="color:oklch(48% 0.12 155)">Editar</span>
+        </div>
+        <div class="note">⚠ Choca con el verde de estado "Listo" — habría que repensar status.</div>
+      </div>
+    </div>
+
+    <!-- 6 Petroleo -->
+    <div class="card">
+      <div class="chip" style="background:oklch(52% 0.10 215)"></div>
+      <div class="body">
+        <div class="name">6 · Petróleo / Teal profundo</div>
+        <div class="val">oklch(52% .10 215)</div>
+        <div class="desc">Confiable, técnico, sobrio. Frío pero con personalidad. Tipo B pero con más cuerpo.</div>
+        <div class="samples">
+          <span class="btn" style="background:oklch(52% 0.10 215)">Nuevo pedido</span>
+          <span class="navpill" style="background:oklch(52% 0.10 215);color:#fff">Pedidos</span>
+          <span class="ghost" style="color:oklch(48% 0.10 215)">Editar</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7 Cobre/bronce -->
+    <div class="card">
+      <div class="chip" style="background:oklch(58% 0.10 60)"></div>
+      <div class="body">
+        <div class="name">7 · Cobre / Bronce</div>
+        <div class="val">oklch(58% .10 60)</div>
+        <div class="desc">Metálico cálido, elegante, artesanal premium. Más sutil que la terracota.</div>
+        <div class="samples">
+          <span class="btn" style="background:oklch(58% 0.10 60)">Nuevo pedido</span>
+          <span class="navpill" style="background:oklch(58% 0.10 60);color:#fff">Pedidos</span>
+          <span class="ghost" style="color:oklch(50% 0.10 60)">Editar</span>
+        </div>
+        <div class="note">⚠ Cerca del ámbar de estado "Atención/Pago".</div>
+      </div>
+    </div>
+
+    <!-- 8 Indigo uva -->
+    <div class="card">
+      <div class="chip" style="background:oklch(48% 0.16 285)"></div>
+      <div class="body">
+        <div class="name">8 · Índigo / Uva</div>
+        <div class="val">oklch(48% .16 285)</div>
+        <div class="desc">Inesperado para gastronomía: moderno, distintivo, tech-premium. Rompe el molde.</div>
+        <div class="samples">
+          <span class="btn" style="background:oklch(48% 0.16 285)">Nuevo pedido</span>
+          <span class="navpill" style="background:oklch(48% 0.16 285);color:#fff">Pedidos</span>
+          <span class="ghost" style="color:oklch(48% 0.16 285)">Editar</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

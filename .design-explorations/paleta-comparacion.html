@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px;
+    font-family: "Inter", system-ui, sans-serif;
+    background: #ffffff; color: #1c1917;
+    width: 1180px;
+  }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.02em; }
+  h2 { font-size: 15px; margin: 28px 0 12px; letter-spacing: 0.04em; text-transform: uppercase; color: #6b7280; }
+  p.sub { margin: 0 0 8px; color: #6b7280; font-size: 13px; }
+  .row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+  .sw { border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; }
+  .chip { height: 72px; }
+  .meta { padding: 8px 10px; }
+  .meta .name { font-size: 13px; font-weight: 650; }
+  .meta .val { font-size: 11px; color: #6b7280; font-family: ui-monospace, monospace; }
+</style>
+</head>
+<body>
+  <h1>Ventho — Comparación de paletas</h1>
+  <p class="sub">Muestras reales de color para decidir la dirección.</p>
+
+  <h2>Dirección C — "Calidez con Carácter" (la que estamos viendo)</h2>
+  <p class="sub">Acento terracota/brasa · neutros cálidos · sidebar marrón oscuro</p>
+  <div class="row">
+    <div class="sw"><div class="chip" style="background:oklch(60% 0.14 42)"></div><div class="meta"><div class="name">Brasa (acento)</div><div class="val">oklch(60% .14 42)</div></div></div>
+    <div class="sw"><div class="chip" style="background:oklch(52% 0.16 38)"></div><div class="meta"><div class="name">Brasa fuerte</div><div class="val">oklch(52% .16 38)</div></div></div>
+    <div class="sw"><div class="chip" style="background:oklch(30% 0.034 44)"></div><div class="meta"><div class="name">Sidebar marrón</div><div class="val">oklch(30% .034 44)</div></div></div>
+    <div class="sw"><div class="chip" style="background:oklch(97% 0.018 78)"></div><div class="meta"><div class="name">Fondo cálido</div><div class="val">oklch(97% .018 78)</div></div></div>
+    <div class="sw"><div class="chip" style="background:oklch(99.4% 0.006 82)"></div><div class="meta"><div class="name">Superficie</div><div class="val">oklch(99.4% .006 82)</div></div></div>
+    <div class="sw"><div class="chip" style="background:oklch(28% 0.022 58)"></div><div class="meta"><div class="name">Texto carbón</div><div class="val">oklch(28% .022 58)</div></div></div>
+  </div>
+  <div class="row" style="margin-top:12px;grid-template-columns:repeat(6,1fr)">
+    <div class="sw"><div class="chip" style="background:oklch(53% 0.017 62)"></div><div class="meta"><div class="name">Texto muted</div><div class="val">oklch(53% .017 62)</div></div></div>
+    <div class="sw"><div class="chip" style="background:oklch(87% 0.014 70)"></div><div class="meta"><div class="name">Borde</div><div class="val">oklch(87% .014 70)</div></div></div>
+    <div class="sw"><div class="chip" style="background:oklch(67% 0.13 150)"></div><div class="meta"><div class="name">OK / verde</div><div class="val">oklch(67% .13 150)</div></div></div>
+    <div class="sw"><div class="chip" style="background:oklch(73% 0.135 82)"></div><div class="meta"><div class="name">Atención / ámbar</div><div class="val">oklch(73% .135 82)</div></div></div>
+    <div class="sw"><div class="chip" style="background:oklch(62% 0.205 32)"></div><div class="meta"><div class="name">Demorado / rojo</div><div class="val">oklch(62% .205 32)</div></div></div>
+    <div class="sw"><div class="chip" style="background:oklch(95% 0.024 76)"></div><div class="meta"><div class="name">Superficie fuerte</div><div class="val">oklch(95% .024 76)</div></div></div>
+  </div>
+
+  <h2>DESIGN.md actual — "El Camino Corto" (Fuego + Steel)</h2>
+  <p class="sub">Acento Fuego rojo frío · neutros steel fríos · status en 5 colores</p>
+  <div class="row">
+    <div class="sw"><div class="chip" style="background:#C23628"></div><div class="meta"><div class="name">Fuego</div><div class="val">#C23628</div></div></div>
+    <div class="sw"><div class="chip" style="background:#9A1E12"></div><div class="meta"><div class="name">Fuego Deep</div><div class="val">#9A1E12</div></div></div>
+    <div class="sw"><div class="chip" style="background:#FBEAE7"></div><div class="meta"><div class="name">Fuego Light</div><div class="val">#FBEAE7</div></div></div>
+    <div class="sw"><div class="chip" style="background:#FAFAFB"></div><div class="meta"><div class="name">Steel Light (fondo)</div><div class="val">#FAFAFB</div></div></div>
+    <div class="sw"><div class="chip" style="background:#F3F4F6"></div><div class="meta"><div class="name">Steel</div><div class="val">#F3F4F6</div></div></div>
+    <div class="sw"><div class="chip" style="background:#1C1917"></div><div class="meta"><div class="name">Charcoal (texto)</div><div class="val">#1C1917</div></div></div>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <div class="sw"><div class="chip" style="background:#E5E7EB"></div><div class="meta"><div class="name">Steel Dark (borde)</div><div class="val">#E5E7EB</div></div></div>
+    <div class="sw"><div class="chip" style="background:#6B7280"></div><div class="meta"><div class="name">Iron (muted)</div><div class="val">#6B7280</div></div></div>
+    <div class="sw"><div class="chip" style="background:#2563EB"></div><div class="meta"><div class="name">Status New</div><div class="val">#2563EB</div></div></div>
+    <div class="sw"><div class="chip" style="background:#EA580C"></div><div class="meta"><div class="name">Status Preparing</div><div class="val">#EA580C</div></div></div>
+    <div class="sw"><div class="chip" style="background:#16A34A"></div><div class="meta"><div class="name">Status Ready</div><div class="val">#16A34A</div></div></div>
+    <div class="sw"><div class="chip" style="background:#DC2626"></div><div class="meta"><div class="name">Status Cancelled</div><div class="val">#DC2626</div></div></div>
+  </div>
+</body>
+</html>
