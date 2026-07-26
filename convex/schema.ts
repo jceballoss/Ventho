@@ -15,6 +15,9 @@ export const branchConfigValidator = v.object({
     connectedAt: v.optional(v.number()),
     refreshStatus: v.optional(v.union(v.literal("healthy"), v.literal("failed"))),
   })),
+  // --- Propinas (tips) ---
+  tipEnabled: v.optional(v.boolean()),
+  tipSuggestedPercents: v.optional(v.array(v.number())), // ej. [10, 15, 20]
 });
 
 export default defineSchema({
@@ -694,4 +697,24 @@ export default defineSchema({
     .index("byIngredient", ["ingredientId"])
     .index("byVendor", ["vendorId"])
     .index("byBranch", ["branchId"]),
+
+  // --- Pagos de orden: soporta split (por persona/item) y propinas ---
+  orderPayments: defineTable({
+    vendorId: v.id("vendors"),
+    branchId: v.optional(v.id("branches")),
+    orderId: v.id("orders"),
+    amount: v.number(), // monto del item/persona (sin propina)
+    tipAmount: v.optional(v.number()),
+    method: v.string(), // "cash" | "mercadopago" | "transfer"
+    // Garzon al que se asigna la propina.
+    garzonStaffId: v.optional(v.id("staff")),
+    // Etiqueta del split (ej. "Persona 1").
+    splitLabel: v.optional(v.string()),
+    createdBy: v.optional(v.id("users")),
+    createdAt: v.number(),
+  })
+    .index("byOrder", ["orderId"])
+    .index("byVendor", ["vendorId"])
+    .index("byBranch", ["branchId"])
+    .index("byGarzon", ["garzonStaffId"]),
 });

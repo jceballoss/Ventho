@@ -32,6 +32,7 @@ import type * as migrateOrderStages from "../migrateOrderStages.js";
 import type * as migrateStaff from "../migrateStaff.js";
 import type * as migrations from "../migrations.js";
 import type * as notifications from "../notifications.js";
+import type * as orderPayments from "../orderPayments.js";
 import type * as orderStages from "../orderStages.js";
 import type * as orders from "../orders.js";
 import type * as permissions from "../permissions.js";
@@ -80,6 +81,7 @@ declare const fullApi: ApiFromModules<{
   migrateStaff: typeof migrateStaff;
   migrations: typeof migrations;
   notifications: typeof notifications;
+  orderPayments: typeof orderPayments;
   orderStages: typeof orderStages;
   orders: typeof orders;
   permissions: typeof permissions;

@@ -138,6 +138,18 @@ export function ReportsPage() {
     vendor ? { vendorId: vendor._id, branchId: branch?._id, from, to } : "skip",
   );
 
+  const tips = useQuery(
+    api.orderPayments.tipsByGarzon,
+    vendor && from !== undefined
+      ? {
+          vendorId: vendor._id,
+          branchId: branch?._id,
+          from,
+          to: to ?? Date.now(),
+        }
+      : "skip",
+  );
+
   // Hourly chart data: window from first to last active hour
   const hourData = useMemo(() => {
     const byHour = report?.salesByHour ?? [];
@@ -345,6 +357,43 @@ export function ReportsPage() {
               )}
             </div>
           </section>
+
+          {/* Propinas por garzón */}
+          {tips && (tips.rows.length > 0 || tips.unassigned > 0) && (
+            <section>
+              <p className={SECTION_LABEL}>Propinas por garzón</p>
+              <div className={`${CARD} p-5`}>
+                <ul className="divide-y">
+                  {tips.rows.map((r) => (
+                    <li
+                      key={r.staffId ?? r.name}
+                      className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
+                    >
+                      <span className="min-w-0 truncate text-sm font-medium">
+                        {r.name}
+                        <span className="ml-2 text-xs text-muted-foreground tabular-nums">
+                          {r.count} pagos
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-sm font-semibold tabular-nums">
+                        {money(r.tips)}
+                      </span>
+                    </li>
+                  ))}
+                  {tips.unassigned > 0 && (
+                    <li className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
+                      <span className="text-sm text-muted-foreground">
+                        Sin asignar
+                      </span>
+                      <span className="shrink-0 text-sm font-semibold tabular-nums">
+                        {money(tips.unassigned)}
+                      </span>
+                    </li>
+                  )}
+                </ul>
+              </div>
+            </section>
+          )}
 
           {/* Análisis de tiempo */}
           <section>

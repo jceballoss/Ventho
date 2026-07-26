@@ -65,6 +65,8 @@ export function SettingsPage() {
   const rubros = useQuery(api.cuisineCategories.listActive, {});
   const [autoAccept, setAutoAccept] = useState(false);
   const [prepTime, setPrepTime] = useState("15");
+  const [tipEnabled, setTipEnabled] = useState(false);
+  const [tipPercents, setTipPercents] = useState("10, 15, 20");
   const [initialized, setInitialized] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -125,6 +127,8 @@ export function SettingsPage() {
     setAutoAccept(activeConfig.autoAcceptOrders);
     setPrepTime(activeConfig.preparationTimeDefault.toString());
     setPaymentMode(activeConfig.paymentMode ?? "pay_after");
+    setTipEnabled(activeConfig.tipEnabled ?? false);
+    setTipPercents((activeConfig.tipSuggestedPercents ?? [10, 15, 20]).join(", "));
     setInitialized(true);
   }
 
@@ -177,6 +181,10 @@ export function SettingsPage() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!vendor) return;
+    const parsedTipPercents = tipPercents
+      .split(",")
+      .map((s) => Number(s.trim()))
+      .filter((n) => Number.isFinite(n) && n > 0);
     setSaving(true);
     try {
       let logoStorageId = removingLogo ? undefined : vendor.logoStorageId;
@@ -241,6 +249,10 @@ export function SettingsPage() {
           whatsappNotifications: vendor.config.whatsappNotifications,
           paymentMode: branch ? vendor.config.paymentMode : paymentMode,
           mercadoPago: vendor.config.mercadoPago,
+          tipEnabled: branch ? vendor.config.tipEnabled : tipEnabled,
+          tipSuggestedPercents: branch
+            ? vendor.config.tipSuggestedPercents
+            : parsedTipPercents,
         },
       });
 
@@ -255,6 +267,8 @@ export function SettingsPage() {
             whatsappNotifications: branch.config.whatsappNotifications,
             paymentMode,
             mercadoPago: branch.config.mercadoPago,
+            tipEnabled,
+            tipSuggestedPercents: parsedTipPercents,
           },
         });
       }
@@ -733,6 +747,43 @@ export function SettingsPage() {
             description="Definí las etapas por las que pasa cada pedido: nombre, orden, responsable, tiempo objetivo y si son obligatorias o saltables."
           >
             <OrderStagesEditor vendorId={vendor._id} branchId={branch?._id} />
+          </SettingsSection>
+        )}
+
+        {/* Propinas */}
+        {!isProductora && (
+          <SettingsSection
+            title="Propinas"
+            description="Ofrecé propina sugerida al cerrar la cuenta y asignala al garzón que atendió."
+          >
+            <div className="flex items-center justify-between gap-4 rounded-lg border bg-secondary/40 p-3">
+              <div>
+                <p className="text-sm font-semibold">Habilitar propinas</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  Muestra sugerencias de propina en el cobro de mesa y caja.
+                </p>
+              </div>
+              <Switch
+                checked={tipEnabled}
+                onCheckedChange={setTipEnabled}
+                aria-label="Habilitar propinas"
+              />
+            </div>
+
+            {tipEnabled && (
+              <Field>
+                <FieldLabel htmlFor="tipPercents">
+                  Porcentajes sugeridos (separados por coma)
+                </FieldLabel>
+                <Input
+                  id="tipPercents"
+                  value={tipPercents}
+                  onChange={(e) => setTipPercents(e.target.value)}
+                  placeholder="10, 15, 20"
+                  className="h-11"
+                />
+              </Field>
+            )}
           </SettingsSection>
         )}
 
