@@ -648,4 +648,50 @@ export default defineSchema({
   })
     .index("byVendorAndDate", ["vendorId", "date"])
     .index("byBranchAndDate", ["branchId", "date"]),
+
+  // --- Inventario: insumos / materia prima ---
+  ingredients: defineTable({
+    vendorId: v.id("vendors"),
+    branchId: v.optional(v.id("branches")),
+    name: v.string(),
+    unit: v.string(), // "g" | "kg" | "ml" | "l" | "un" (texto libre)
+    currentQuantity: v.number(),
+    lowStockThreshold: v.optional(v.number()),
+    costPerUnit: v.optional(v.number()),
+    active: v.boolean(),
+  })
+    .index("byVendor", ["vendorId"])
+    .index("byBranch", ["branchId"]),
+
+  // --- Receta (BOM): que insumos consume cada producto y en que cantidad ---
+  productIngredients: defineTable({
+    vendorId: v.id("vendors"),
+    productId: v.id("products"),
+    ingredientId: v.id("ingredients"),
+    quantity: v.number(), // cantidad de insumo por unidad de producto
+  })
+    .index("byProduct", ["productId"])
+    .index("byIngredient", ["ingredientId"])
+    .index("byVendor", ["vendorId"]),
+
+  // --- Movimientos de inventario: compras, consumo, mermas, ajustes ---
+  inventoryMovements: defineTable({
+    vendorId: v.id("vendors"),
+    branchId: v.optional(v.id("branches")),
+    ingredientId: v.id("ingredients"),
+    type: v.union(
+      v.literal("purchase"),
+      v.literal("consumption"),
+      v.literal("waste"),
+      v.literal("adjustment"),
+    ),
+    quantity: v.number(), // positivo entra, negativo sale
+    reason: v.optional(v.string()),
+    orderId: v.optional(v.id("orders")),
+    createdBy: v.optional(v.id("users")),
+    createdAt: v.number(),
+  })
+    .index("byIngredient", ["ingredientId"])
+    .index("byVendor", ["vendorId"])
+    .index("byBranch", ["branchId"]),
 });

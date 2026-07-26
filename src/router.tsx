@@ -19,6 +19,7 @@ import { OrderBoardPage } from "@/orders/OrderBoardPage";
 import { KdsPage } from "@/orders/KdsPage";
 import { TableOrderPickerPage } from "@/orders/TableOrderPickerPage";
 import { StockPage } from "@/menu/StockPage";
+import { InventoryPage } from "@/inventory/InventoryPage";
 import { PromotionsPage } from "@/menu/PromotionsPage";
 import { MenuBuilderPage } from "@/menu/MenuBuilderPage";
 import { ReportsPage } from "@/dashboard/ReportsPage";
@@ -118,6 +119,7 @@ export const router = createBrowserRouter([
       { path: "/dashboard/kds", element: <KdsPage /> },
       { path: "/dashboard/menu", element: <MenuBuilderPage /> },
       { path: "/dashboard/stock", element: <StockPage /> },
+      { path: "/dashboard/inventory", element: <InventoryPage /> },
       { path: "/dashboard/promotions", element: <PromotionsPage /> },
       { path: "/dashboard/reports", element: <ReportsPage /> },
       { path: "/dashboard/settings", element: <SettingsPage /> },

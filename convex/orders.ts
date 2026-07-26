@@ -34,6 +34,56 @@ async function resolveInitialStage(
   return { stageId: stage._id, stageName: stage.name };
 }
 
+/**
+ * Descuenta insumos (receta/BOM) y stock del producto al entrar a una etapa
+ * marcada con `consumesInventory`. Idempotencia: se llama una sola vez por
+ * transición hacia una etapa consumidora. Registra movimientos de inventario.
+ */
+async function applyInventoryConsumption(
+  ctx: MutationCtx,
+  order: Doc<"orders">,
+  actorId?: Id<"users">,
+): Promise<void> {
+  for (const item of order.items) {
+    // Descontar stock del producto si está habilitado.
+    const product = await ctx.db.get(item.productId);
+    if (
+      product !== null &&
+      product.stockEnabled &&
+      product.currentStock !== undefined
+    ) {
+      await ctx.db.patch(product._id, {
+        currentStock: Math.max(0, product.currentStock - item.quantity),
+      });
+    }
+
+    // Descontar insumos según la receta (BOM).
+    const bom = await ctx.db
+      .query("productIngredients")
+      .withIndex("byProduct", (q) => q.eq("productId", item.productId))
+      .collect();
+    for (const line of bom) {
+      const ingredient = await ctx.db.get(line.ingredientId);
+      if (ingredient === null) continue;
+      const consumed = line.quantity * item.quantity;
+      await ctx.db.patch(ingredient._id, {
+        currentQuantity: ingredient.currentQuantity - consumed,
+      });
+      await ctx.db.insert("inventoryMovements", {
+        vendorId: order.vendorId,
+        branchId: order.branchId,
+        ingredientId: ingredient._id,
+        type: "consumption",
+        quantity: -consumed,
+        reason: `Pedido #${order.orderNumber}`,
+        orderId: order._id,
+        createdBy: actorId,
+        createdAt: Date.now(),
+      });
+    }
+  }
+}
+
 type OrderItemInput = {
   productId: Id<"products">;
   productName: string;
@@ -921,6 +971,11 @@ export const transition = mutation({
       stageId: targetStage._id,
       status: newStatus,
     });
+
+    // Consumo de inventario al entrar a una etapa consumidora.
+    if (targetStage.consumesInventory) {
+      await applyInventoryConsumption(ctx, order, user._id);
+    }
 
     // marksPaid: entrar a un bucket "paid" confirma el pago.
     if (newStatus === "paid" && order.paymentStatus !== "completed") {
