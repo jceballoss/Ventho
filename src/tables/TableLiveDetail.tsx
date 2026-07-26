@@ -1,6 +1,7 @@
 import { useState, useCallback, useMemo, useEffect } from "react";
-import { useQuery } from "@/lib/convex";
+import { useQuery, useMutation } from "@/lib/convex";
 import { api } from "../../convex/_generated/api";
+import { toast } from "sonner";
 import { Clock, Users, Receipt, QrCode } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { StatusBadge, type OrderStatus } from "@/shared/ui/status-badge";
@@ -53,6 +54,25 @@ export function TableLiveDetail({
     session?.status === "active" ? { tableSessionId: session._id } : "skip",
   );
 
+  const assignableStaff = useQuery(api.staff.listAssignable, {
+    vendorId: table.vendorId,
+  });
+  const assignStaff = useMutation(api.tables.assignStaff);
+
+  const handleAssign = useCallback(
+    async (value: string) => {
+      try {
+        await assignStaff({
+          id: table._id,
+          staffId: value === "" ? undefined : (value as Id<"staff">),
+        });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "No se pudo asignar");
+      }
+    },
+    [assignStaff, table._id],
+  );
+
   const handleClose = useCallback(async () => {
     if (!session) return;
     setClosing(true);
@@ -102,6 +122,29 @@ export function TableLiveDetail({
           <span>{SHAPE_LABELS[table.shape] ?? table.shape}</span>
           <span aria-hidden>·</span>
           <span>{TABLE_STATUS_LABELS[table.status as TableStatus]}</span>
+        </div>
+
+        {/* Garzón asignado */}
+        <div className="flex items-center justify-between gap-3 rounded-[10px] border border-border bg-muted/30 p-3">
+          <label
+            htmlFor="table-waiter"
+            className="text-xs font-medium tracking-[0.02em] text-muted-foreground uppercase"
+          >
+            Garzón asignado
+          </label>
+          <select
+            id="table-waiter"
+            value={table.assignedStaffId ?? ""}
+            onChange={(e) => void handleAssign(e.target.value)}
+            className="h-9 min-w-[140px] rounded-lg border border-border bg-card px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <option value="">Sin asignar</option>
+            {(assignableStaff ?? []).map((s) => (
+              <option key={s.staffId} value={s.staffId}>
+                {s.name}
+              </option>
+            ))}
+          </select>
         </div>
 
         {session ? (

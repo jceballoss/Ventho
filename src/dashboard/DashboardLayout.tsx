@@ -29,6 +29,7 @@ import {
   Tag,
   Megaphone,
   Building2,
+  ChefHat,
 } from "lucide-react";
 import { ActiveBranchProvider, useActiveBranch } from "@/shared/hooks/useActiveBranch";
 import { BranchSelector } from "@/branches/BranchSelector";
@@ -50,6 +51,7 @@ type NavItem = {
 // Gastronomic vendors (local / restaurante) manage orders, menu, stock, etc.
 const gastronomicNavItems: NavItem[] = [
   { href: "/dashboard/orders", label: "Pedidos", icon: ClipboardList, action: "orders.view" },
+  { href: "/dashboard/kds", label: "Cocina (KDS)", icon: ChefHat, action: "orders.view" },
   { href: "/dashboard/menu", label: "Menú", icon: UtensilsCrossed, action: "menu.manage" },
   { href: "/dashboard/stock", label: "Stock", icon: Package, action: "stock.manage" },
   { href: "/dashboard/promotions", label: "Promociones", icon: Tag, action: "promotions.manage" },

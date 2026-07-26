@@ -527,9 +527,12 @@ export default defineSchema({
     y: v.number(), // percentage 0-100
     width: v.number(), // percentage 0-100
     height: v.number(), // percentage 0-100
+    // Garzón asignado a esta mesa (para la vista "mis mesas").
+    assignedStaffId: v.optional(v.id("staff")),
   })
     .index("byVendor", ["vendorId"])
-    .index("byBranch", ["branchId"]),
+    .index("byBranch", ["branchId"])
+    .index("byAssignedStaff", ["assignedStaffId"]),
 
   tableSessions: defineTable({
     tableId: v.id("tables"),
