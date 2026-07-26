@@ -1,6 +1,45 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
+import type { Id } from "./_generated/dataModel";
 import { getAuthUser, requirePermission } from "./authHelpers";
+import { ALL_ACTIONS, canPerform, type VendorType } from "./permissions";
+
+/**
+ * Permisos efectivos del usuario actual sobre un comercio. Calculado en el
+ * servidor a partir de la matriz de roles, para que el frontend filtre nav y
+ * acciones sin duplicar la lógica. Platform admin => todos los permisos.
+ */
+export const myPermissions = query({
+  args: { vendorId: v.id("vendors") },
+  handler: async (ctx, args) => {
+    const auth = await getAuthUser(ctx);
+    if (auth === null) {
+      return { role: null as string | null, actions: [] as string[], isPlatformAdmin: false };
+    }
+    if (auth.user.isPlatformAdmin) {
+      return {
+        role: "owner" as string | null,
+        actions: ALL_ACTIONS as unknown as string[],
+        isPlatformAdmin: true,
+      };
+    }
+    const staff = await ctx.db
+      .query("staff")
+      .withIndex("byUserAndVendor", (q) =>
+        q.eq("userId", auth.user._id).eq("vendorId", args.vendorId),
+      )
+      .unique();
+    if (staff === null) {
+      return { role: null as string | null, actions: [] as string[], isPlatformAdmin: false };
+    }
+    const vendor = await ctx.db.get(args.vendorId);
+    const vendorType = (vendor?.vendorType ?? "local") as VendorType;
+    const actions = ALL_ACTIONS.filter((a) =>
+      canPerform(staff.role, vendorType, a),
+    );
+    return { role: staff.role, actions: actions as string[], isPlatformAdmin: false };
+  },
+});
 
 /**
  * List all staff memberships for the current user.
@@ -48,6 +87,34 @@ export const getStaffForVendor = query({
       .query("staff")
       .withIndex("byVendor", (q) => q.eq("vendorId", args.vendorId))
       .collect();
+  },
+});
+
+/**
+ * Lista de staff asignable como garzón de una mesa (id + nombre + rol).
+ * Requiere "tables.manage" (para que encargados puedan asignar sin ser admin
+ * de personal). Devuelve solo roles que pueden atender mesas.
+ */
+export const listAssignable = query({
+  args: { vendorId: v.id("vendors") },
+  handler: async (ctx, args) => {
+    await requirePermission(ctx, args.vendorId, "tables.manage");
+    const staff = await ctx.db
+      .query("staff")
+      .withIndex("byVendor", (q) => q.eq("vendorId", args.vendorId))
+      .collect();
+    const waiterRoles = new Set(["owner", "admin", "manager", "garzon", "staff"]);
+    const result: { staffId: Id<"staff">; name: string; role: string }[] = [];
+    for (const s of staff) {
+      if (!waiterRoles.has(s.role)) continue;
+      const user = await ctx.db.get(s.userId);
+      result.push({
+        staffId: s._id,
+        name: user?.name ?? user?.email ?? "Staff",
+        role: s.role,
+      });
+    }
+    return result;
   },
 });
 

@@ -22,13 +22,24 @@ import {
 } from "@/shared/ui/select";
 import { Mail } from "lucide-react";
 export const ROLE_OPTIONS = [
-  { value: "owner", label: "Dueño", hint: "Acceso total al negocio" },
-  { value: "manager", label: "Encargado", hint: "Gestión diaria" },
-  { value: "staff", label: "Personal", hint: "Operación de pedidos" },
+  { value: "admin", label: "Admin", hint: "Casi todo, sin eliminar el negocio" },
+  { value: "manager", label: "Encargado", hint: "Operación diaria completa" },
+  { value: "garzon", label: "Garzón", hint: "Sus mesas, pedidos y reservas" },
+  { value: "cocina", label: "Cocina", hint: "Tablero KDS: avanza pedidos" },
+  { value: "caja", label: "Caja", hint: "Cobros, cierre y reportes" },
 ] as const;
 
+const LEGACY_ROLE_LABELS: Record<string, string> = {
+  owner: "Dueño",
+  staff: "Personal",
+};
+
 export function roleLabel(role: string): string {
-  return ROLE_OPTIONS.find((r) => r.value === role)?.label ?? role;
+  return (
+    ROLE_OPTIONS.find((r) => r.value === role)?.label ??
+    LEGACY_ROLE_LABELS[role] ??
+    role
+  );
 }
 
 const ROLE_TRIGGER_LABELS = Object.fromEntries(
@@ -49,7 +60,7 @@ export function InviteUserDialog({
   const inviteUser = useAction(api.invitations.inviteUser);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState<string>("staff");
+  const [role, setRole] = useState<string>("garzon");
   const [submitting, setSubmitting] = useState(false);
   const [selectedBranchIds, setSelectedBranchIds] = useState<Set<Id<"branches">>>(
     () => new Set(branches.map((b) => b._id)),
@@ -60,7 +71,7 @@ export function InviteUserDialog({
   const reset = () => {
     setName("");
     setEmail("");
-    setRole("staff");
+    setRole("garzon");
     setSelectedBranchIds(new Set(branches.map((b) => b._id)));
   };
 
@@ -142,7 +153,7 @@ export function InviteUserDialog({
             <FieldLabel htmlFor="invite-role">Rol</FieldLabel>
             <Select
               value={role}
-              onValueChange={(v) => setRole(v ?? "staff")}
+              onValueChange={(v) => setRole(v ?? "garzon")}
               items={ROLE_TRIGGER_LABELS}
             >
               <SelectTrigger id="invite-role" className="h-11 w-full">
