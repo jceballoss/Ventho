@@ -27,6 +27,7 @@ import {
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useIsDesktop } from "./useIsDesktop";
+import { SplitPaymentPanel } from "./SplitPaymentPanel";
 import type { Id } from "../../convex/_generated/dataModel";
 
 // ─── Helpers ────────────────────────────────────────────────
@@ -335,6 +336,16 @@ export function OrderDetailPanel({ orderId, open, onClose }: OrderDetailPanelPro
                       </span>
                     </div>
                   </div>
+
+                  {/* Divider */}
+                  <div className="border-t border-border" />
+
+                  {/* Cobro / split / propina */}
+                  <SplitPaymentPanel
+                    orderId={order._id}
+                    vendorId={order.vendorId}
+                    totalAmount={order.totalAmount}
+                  />
                 </section>
               </div>
 
