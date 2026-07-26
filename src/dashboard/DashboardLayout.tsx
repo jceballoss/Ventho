@@ -36,41 +36,50 @@ import { BranchSelector } from "@/branches/BranchSelector";
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
-type NavItem = { href: string; label: string; icon: React.ComponentType<{ className?: string }> };
+type NavItem = {
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  // Permiso requerido para ver el item (undefined = visible para cualquier staff).
+  action?: string;
+};
 
 // ---------------------------------------------------------------------------
 // Navigation items by vendor type
 // ---------------------------------------------------------------------------
 // Gastronomic vendors (local / restaurante) manage orders, menu, stock, etc.
 const gastronomicNavItems: NavItem[] = [
-  { href: "/dashboard/orders", label: "Pedidos", icon: ClipboardList },
-  { href: "/dashboard/menu", label: "Menú", icon: UtensilsCrossed },
-  { href: "/dashboard/stock", label: "Stock", icon: Package },
-  { href: "/dashboard/promotions", label: "Promociones", icon: Tag },
-  { href: "/dashboard/oportunidades", label: "Licitaciones", icon: Megaphone },
-  { href: "/dashboard/reports", label: "Reportes", icon: BarChart3 },
-  { href: "/dashboard/branches", label: "Sucursales", icon: Building2 },
-  { href: "/dashboard/users", label: "Usuarios", icon: Users },
-  { href: "/dashboard/settings", label: "Ajustes", icon: Settings },
+  { href: "/dashboard/orders", label: "Pedidos", icon: ClipboardList, action: "orders.view" },
+  { href: "/dashboard/menu", label: "Menú", icon: UtensilsCrossed, action: "menu.manage" },
+  { href: "/dashboard/stock", label: "Stock", icon: Package, action: "stock.manage" },
+  { href: "/dashboard/promotions", label: "Promociones", icon: Tag, action: "promotions.manage" },
+  { href: "/dashboard/oportunidades", label: "Licitaciones", icon: Megaphone, action: "orders.view" },
+  { href: "/dashboard/reports", label: "Reportes", icon: BarChart3, action: "reports.view" },
+  { href: "/dashboard/branches", label: "Sucursales", icon: Building2, action: "branches.manage" },
+  { href: "/dashboard/users", label: "Usuarios", icon: Users, action: "staff.manage" },
+  { href: "/dashboard/settings", label: "Ajustes", icon: Settings, action: "settings.manage" },
 ];
 
 // Productoras manage events, their proveedores, and tenders (licitaciones).
 const productoraNavItems: NavItem[] = [
-  { href: "/dashboard/events", label: "Eventos", icon: CalendarDays },
-  { href: "/dashboard/proveedores", label: "Proveedores", icon: Store },
-  { href: "/dashboard/licitaciones", label: "Licitaciones", icon: Gavel },
-  { href: "/dashboard/users", label: "Usuarios", icon: Users },
-  { href: "/dashboard/settings", label: "Ajustes", icon: Settings },
+  { href: "/dashboard/events", label: "Eventos", icon: CalendarDays, action: "events.manage" },
+  { href: "/dashboard/proveedores", label: "Proveedores", icon: Store, action: "proveedores.manage" },
+  { href: "/dashboard/licitaciones", label: "Licitaciones", icon: Gavel, action: "licitaciones.manage" },
+  { href: "/dashboard/users", label: "Usuarios", icon: Users, action: "staff.manage" },
+  { href: "/dashboard/settings", label: "Ajustes", icon: Settings, action: "settings.manage" },
 ];
 
 function navItemsForVendorType(vendorType: string | undefined): NavItem[] {
   if (vendorType === "productora") return productoraNavItems;
   const items = [...gastronomicNavItems];
   if (vendorType === "restaurante") {
-    items.splice(4, 0, {
+    // Insertar "Mesas" luego de KDS.
+    const idx = items.findIndex((i) => i.href === "/dashboard/menu");
+    items.splice(idx, 0, {
       href: "/dashboard/tables",
       label: "Mesas",
       icon: Table2,
+      action: "tables.manage",
     });
   }
   return items;
@@ -287,7 +296,19 @@ function DashboardShell() {
     activeSession,
   );
 
-  const navItems = navItemsForVendorType(vendor?.vendorType);
+  const permissions = useQuery(
+    api.staff.myPermissions,
+    vendor ? { vendorId: vendor._id } : "skip",
+  );
+  const allowedActions = permissions?.actions;
+
+  const navItems = navItemsForVendorType(vendor?.vendorType).filter((item) => {
+    // Mientras cargan los permisos, mostramos todo (evita parpadeo).
+    if (allowedActions === undefined) return true;
+    if (item.action === undefined) return true;
+    return allowedActions.includes(item.action);
+  });
+
   // The order-reception session toggle only applies to gastronomic vendors.
   const showSession = vendor !== undefined && vendor.vendorType !== "productora";
 
