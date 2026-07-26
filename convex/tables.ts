@@ -167,6 +167,32 @@ export const updateStatus = mutation({
   },
 });
 
+/** Asigna (o quita) el garzón responsable de una mesa. */
+export const assignStaff = mutation({
+  args: {
+    id: v.id("tables"),
+    staffId: v.optional(v.id("staff")),
+  },
+  handler: async (ctx, args) => {
+    const table = await ctx.db.get(args.id);
+    if (table === null) {
+      throw new Error("Table not found");
+    }
+    if (table.branchId !== undefined) {
+      await requireBranchAccess(ctx, table.branchId, "tables.manage");
+    } else {
+      await requirePermission(ctx, table.vendorId, "tables.manage");
+    }
+    if (args.staffId !== undefined) {
+      const staff = await ctx.db.get(args.staffId);
+      if (staff === null || staff.vendorId !== table.vendorId) {
+        throw new Error("Miembro del staff no válido");
+      }
+    }
+    await ctx.db.patch(args.id, { assignedStaffId: args.staffId });
+  },
+});
+
 export const remove = mutation({
   args: { id: v.id("tables") },
   handler: async (ctx, args) => {

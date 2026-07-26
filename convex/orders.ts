@@ -1232,6 +1232,8 @@ export const getBoard = query({
   args: {
     vendorId: v.id("vendors"),
     branchId: v.optional(v.id("branches")),
+    // Si true, limita a las mesas asignadas al garzón autenticado.
+    onlyMyTables: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const allStages = await loadStages(
@@ -1242,6 +1244,40 @@ export const getBoard = query({
     const stages = allStages
       .filter((s) => s.active && s.systemBucket !== "cancelled")
       .sort((a, b) => a.sortOrder - b.sortOrder);
+
+    // Resolver mesas asignadas al garzón (si corresponde).
+    let allowedSessionIds: Set<string> | null = null;
+    if (args.onlyMyTables) {
+      const auth = await getAuthUser(ctx);
+      if (auth !== null) {
+        const staff = await ctx.db
+          .query("staff")
+          .withIndex("byUserAndVendor", (q) =>
+            q.eq("userId", auth.user._id).eq("vendorId", args.vendorId),
+          )
+          .unique();
+        if (staff !== null) {
+          const myTables = (
+            await ctx.db
+              .query("tables")
+              .withIndex("byAssignedStaff", (q) =>
+                q.eq("assignedStaffId", staff._id),
+              )
+              .collect()
+          ).map((t) => t._id);
+          allowedSessionIds = new Set();
+          for (const tableId of myTables) {
+            const sessions = await ctx.db
+              .query("tableSessions")
+              .withIndex("byTableAndStatus", (q) =>
+                q.eq("tableId", tableId).eq("status", "active"),
+              )
+              .collect();
+            sessions.forEach((s) => allowedSessionIds!.add(s._id));
+          }
+        }
+      }
+    }
 
     const columns = await Promise.all(
       stages.map(async (stage) => {
@@ -1262,7 +1298,14 @@ export const getBoard = query({
                 .order("desc")
                 .collect();
 
-        const filtered = orders;
+        const filtered =
+          allowedSessionIds === null
+            ? orders
+            : orders.filter(
+                (o) =>
+                  o.tableSessionId !== undefined &&
+                  allowedSessionIds!.has(o.tableSessionId),
+              );
 
         // Etapas a las que puede avanzar cada pedido en esta columna.
         const nextStages = allowedNextStages(allStages, stage).map((s) => ({

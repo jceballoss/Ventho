@@ -154,10 +154,17 @@ export function OrderBoardPage() {
     return () => clearInterval(id);
   }, []);
 
+  const permissions = useQuery(
+    api.staff.myPermissions,
+    vendor ? { vendorId: vendor._id } : "skip",
+  );
+  // Los garzones ven únicamente los pedidos de sus mesas asignadas.
+  const onlyMyTables = permissions?.role === "garzon";
+
   const board = useQuery(
     api.orders.getBoard,
     vendor
-      ? { vendorId: vendor._id, branchId: branch?._id }
+      ? { vendorId: vendor._id, branchId: branch?._id, onlyMyTables }
       : "skip",
   );
 

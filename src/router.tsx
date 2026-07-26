@@ -16,6 +16,7 @@ import { PaymentCallbackPage } from "@/checkout/PaymentCallbackPage";
 import { OrderTrackingPage } from "@/orders/OrderTrackingPage";
 import { MyOrdersPage } from "@/orders/MyOrdersPage";
 import { OrderBoardPage } from "@/orders/OrderBoardPage";
+import { KdsPage } from "@/orders/KdsPage";
 import { TableOrderPickerPage } from "@/orders/TableOrderPickerPage";
 import { StockPage } from "@/menu/StockPage";
 import { PromotionsPage } from "@/menu/PromotionsPage";
@@ -114,6 +115,7 @@ export const router = createBrowserRouter([
     children: [
       { path: "/dashboard", element: <DashboardIndex /> },
       { path: "/dashboard/orders", element: <OrderBoardPage /> },
+      { path: "/dashboard/kds", element: <KdsPage /> },
       { path: "/dashboard/menu", element: <MenuBuilderPage /> },
       { path: "/dashboard/stock", element: <StockPage /> },
       { path: "/dashboard/promotions", element: <PromotionsPage /> },
