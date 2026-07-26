@@ -19,6 +19,7 @@ import type * as eventMaps from "../eventMaps.js";
 import type * as eventSlug from "../eventSlug.js";
 import type * as events from "../events.js";
 import type * as http from "../http.js";
+import type * as inventory from "../inventory.js";
 import type * as invitations from "../invitations.js";
 import type * as lib_timezone from "../lib/timezone.js";
 import type * as licitacionSlug from "../licitacionSlug.js";
@@ -66,6 +67,7 @@ declare const fullApi: ApiFromModules<{
   eventSlug: typeof eventSlug;
   events: typeof events;
   http: typeof http;
+  inventory: typeof inventory;
   invitations: typeof invitations;
   "lib/timezone": typeof lib_timezone;
   licitacionSlug: typeof licitacionSlug;
