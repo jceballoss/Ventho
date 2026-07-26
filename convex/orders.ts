@@ -2,22 +2,37 @@ import { query, mutation, internalMutation } from "./_generated/server";
 import type { MutationCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { v } from "convex/values";
-import type { Id } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import { buildPromotionResolver } from "./promotions";
 import {
+  getAuthUser,
   requireBranchAccess,
+  requirePermission,
   resolveBranchForVendor,
 } from "./authHelpers";
+import {
+  ensureStages,
+  loadStages,
+  initialStage,
+  allowedNextStages,
+  cancellationStage,
+  stageForBucket,
+} from "./orderStages";
 
-// Valid state transitions for the order state machine
-const VALID_TRANSITIONS: Record<string, string[]> = {
-  created: ["paid", "in_preparation", "cancelled"],
-  paid: ["in_preparation", "cancelled"],
-  in_preparation: ["ready", "cancelled"],
-  ready: ["picked_up"],
-  picked_up: [], // Terminal state
-  cancelled: [], // Terminal state
-};
+/**
+ * Resuelve la etapa inicial (EtapaCicloOrden) para una orden nueva, sembrando
+ * la plantilla por defecto si el comercio aún no tiene etapas configuradas.
+ */
+async function resolveInitialStage(
+  ctx: MutationCtx,
+  vendorId: Id<"vendors">,
+  branchId?: Id<"branches">,
+): Promise<{ stageId: Id<"orderStages">; stageName: string } | null> {
+  const stages = await ensureStages(ctx, vendorId, branchId);
+  const stage = initialStage(stages);
+  if (stage === null) return null;
+  return { stageId: stage._id, stageName: stage.name };
+}
 
 type OrderItemInput = {
   productId: Id<"products">;
@@ -293,6 +308,7 @@ export const placeOrder = mutation({
 
     // Atomically increment order number (branch-scoped when branchId present)
     const orderNumber = await nextOrderNumber(ctx, args.vendorId, args.branchId);
+    const stage = await resolveInitialStage(ctx, args.vendorId, args.branchId);
 
     // Create order
     const orderId = await ctx.db.insert("orders", {
@@ -302,6 +318,7 @@ export const placeOrder = mutation({
       customerName: user.name,
       customerPhone: args.customerPhone,
       status: "created",
+      stageId: stage?.stageId,
       paymentStatus: "pending",
       paymentMethod,
       paymentId: undefined,
@@ -319,6 +336,8 @@ export const placeOrder = mutation({
       orderId,
       fromStatus: undefined,
       toStatus: "created",
+      stageId: stage?.stageId,
+      stageName: stage?.stageName,
       actorId: user._id,
       timestamp: Date.now(),
     });
@@ -397,6 +416,7 @@ export const placeGuestOrder = mutation({
 
     // Atomically increment order number (branch-scoped when branchId present)
     const orderNumber = await nextOrderNumber(ctx, args.vendorId, args.branchId);
+    const stage = await resolveInitialStage(ctx, args.vendorId, args.branchId);
 
     // Create order (guest — no user reference)
     const orderId = await ctx.db.insert("orders", {
@@ -407,6 +427,7 @@ export const placeGuestOrder = mutation({
       customerPhone: args.customerPhone,
       guestPhone: args.guestPhone,
       status: "created",
+      stageId: stage?.stageId,
       paymentStatus: "pending",
       paymentMethod,
       paymentId: undefined,
@@ -424,6 +445,8 @@ export const placeGuestOrder = mutation({
       orderId,
       fromStatus: undefined,
       toStatus: "created",
+      stageId: stage?.stageId,
+      stageName: stage?.stageName,
       timestamp: Date.now(),
     });
 
@@ -515,6 +538,7 @@ export const createManual = mutation({
     const orderNumber = await nextOrderNumber(ctx, args.vendorId, branch._id);
     const paymentMethod = args.paymentMethod ?? "cash";
     const pickupName = args.pickupName.trim();
+    const stage = await resolveInitialStage(ctx, args.vendorId, branch._id);
 
     const orderId = await ctx.db.insert("orders", {
       vendorId: args.vendorId,
@@ -523,6 +547,7 @@ export const createManual = mutation({
       customerName: pickupName,
       customerPhone: args.customerPhone,
       status: "created",
+      stageId: stage?.stageId,
       paymentStatus: "pending",
       paymentMethod,
       paymentId: undefined,
@@ -539,6 +564,8 @@ export const createManual = mutation({
       orderId,
       fromStatus: undefined,
       toStatus: "created",
+      stageId: stage?.stageId,
+      stageName: stage?.stageName,
       actorId: user._id,
       timestamp: Date.now(),
     });
@@ -678,6 +705,8 @@ export const createGuestPendingMercadoPagoOrder = internalMutation({
       args.branchId,
     );
 
+    const stage = await resolveInitialStage(ctx, args.vendorId, args.branchId);
+
     // Create order WITHOUT order number (assigned when payment is confirmed)
     const orderId = await ctx.db.insert("orders", {
       vendorId: args.vendorId,
@@ -687,6 +716,7 @@ export const createGuestPendingMercadoPagoOrder = internalMutation({
       customerPhone: args.customerPhone,
       guestPhone: args.guestPhone,
       status: "created",
+      stageId: stage?.stageId,
       paymentStatus: "pending",
       paymentMethod: "mercadopago",
       paymentId: undefined,
@@ -705,6 +735,8 @@ export const createGuestPendingMercadoPagoOrder = internalMutation({
       orderId,
       fromStatus: undefined,
       toStatus: "created",
+      stageId: stage?.stageId,
+      stageName: stage?.stageName,
       timestamp: Date.now(),
     });
 
@@ -756,6 +788,8 @@ export const createPendingMercadoPagoOrder = internalMutation({
       args.branchId,
     );
 
+    const stage = await resolveInitialStage(ctx, args.vendorId, args.branchId);
+
     // Create order WITHOUT order number (assigned when payment is confirmed)
     const orderId = await ctx.db.insert("orders", {
       vendorId: args.vendorId,
@@ -764,6 +798,7 @@ export const createPendingMercadoPagoOrder = internalMutation({
       customerName: args.customerName,
       customerPhone: args.customerPhone,
       status: "created",
+      stageId: stage?.stageId,
       paymentStatus: "pending",
       paymentMethod: "mercadopago",
       paymentId: undefined,
@@ -782,6 +817,8 @@ export const createPendingMercadoPagoOrder = internalMutation({
       orderId,
       fromStatus: undefined,
       toStatus: "created",
+      stageId: stage?.stageId,
+      stageName: stage?.stageName,
       timestamp: Date.now(),
     });
 
@@ -805,83 +842,131 @@ export const createPendingMercadoPagoOrder = internalMutation({
   },
 });
 
+/**
+ * Verifica que el rol del staff pueda avanzar una etapa cuyo responsable es
+ * `stageRole`. Owner/admin/manager y platform admin pueden avanzar cualquier
+ * etapa; los roles operativos (cocina/garzón/caja) solo las suyas o "any".
+ */
+function assertStageRole(
+  staff: Doc<"staff"> | null,
+  stageRole: Doc<"orderStages">["role"],
+  user: Doc<"users">,
+): void {
+  if (user.isPlatformAdmin) return;
+  if (staff === null) return;
+  const elevated = ["owner", "admin", "manager"];
+  if (elevated.includes(staff.role)) return;
+  if (stageRole === "any" || stageRole === "system") return;
+  if (staff.role === stageRole) return;
+  throw new Error(
+    `Tu rol no puede avanzar esta etapa (responsable: ${stageRole})`,
+  );
+}
+
 export const transition = mutation({
   args: {
     orderId: v.id("orders"),
-    toStatus: v.union(
-      v.literal("paid"),
-      v.literal("in_preparation"),
-      v.literal("ready"),
-      v.literal("picked_up"),
-    ),
+    toStageId: v.id("orderStages"),
   },
   handler: async (ctx, args) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (identity === null) {
-      throw new Error("Not authenticated");
-    }
-
     const order = await ctx.db.get(args.orderId);
     if (order === null) {
       throw new Error("Order not found");
     }
 
-    // Validate transition
-    const allowedTransitions = VALID_TRANSITIONS[order.status];
-    if (!allowedTransitions || !allowedTransitions.includes(args.toStatus)) {
-      throw new Error(`Cannot transition from "${order.status}" to "${args.toStatus}"`);
+    // Authorize: orders.manage on the branch (or vendor if legacy no-branch).
+    const branch = await resolveBranchForVendor(
+      ctx,
+      order.vendorId,
+      order.branchId ?? undefined,
+    );
+    const auth =
+      branch !== null
+        ? await requireBranchAccess(ctx, branch._id, "orders.manage")
+        : await requirePermission(ctx, order.vendorId, "orders.manage");
+    const { user, staff } = auth;
+
+    const targetStage = await ctx.db.get(args.toStageId);
+    if (targetStage === null || targetStage.vendorId !== order.vendorId) {
+      throw new Error("Etapa no válida");
+    }
+    if (!targetStage.active) {
+      throw new Error("Etapa inactiva");
+    }
+    if (targetStage.systemBucket === "cancelled") {
+      throw new Error("Usá cancelar para cancelar el pedido");
     }
 
-    const user = await ctx.db
-      .query("users")
-      .withIndex("byExternalId", (q) => q.eq("externalId", identity.tokenIdentifier))
-      .unique();
-
-    if (user === null) {
-      throw new Error("User not found");
+    const stages = await loadStages(
+      ctx,
+      order.vendorId,
+      order.branchId ?? undefined,
+    );
+    const currentStage = order.stageId ? await ctx.db.get(order.stageId) : null;
+    if (currentStage !== null) {
+      const allowed = allowedNextStages(stages, currentStage);
+      if (!allowed.some((s) => s._id === targetStage._id)) {
+        throw new Error(
+          `No se puede avanzar a "${targetStage.name}" desde "${currentStage.name}"`,
+        );
+      }
     }
 
-    // Update order status
-    await ctx.db.patch(args.orderId, { status: args.toStatus });
+    assertStageRole(staff, targetStage.role, user);
 
-    // Compute and store preparation time when order becomes ready (A2.1)
+    const prevStatus = order.status;
+    const newStatus = targetStage.systemBucket;
+
+    await ctx.db.patch(args.orderId, {
+      stageId: targetStage._id,
+      status: newStatus,
+    });
+
+    // marksPaid: entrar a un bucket "paid" confirma el pago.
+    if (newStatus === "paid" && order.paymentStatus !== "completed") {
+      await ctx.db.patch(args.orderId, { paymentStatus: "completed" });
+    }
+
+    // Tiempo de preparación al llegar por primera vez a "ready" (A2.1).
     let prepTimeMs: number | undefined;
-    if (args.toStatus === "ready") {
+    if (newStatus === "ready" && prevStatus !== "ready") {
       const events = await ctx.db
         .query("orderEvents")
         .withIndex("byOrder", (q) => q.eq("orderId", args.orderId))
         .collect();
-      const inPrepEvent = events.find(
-        (e) => e.toStatus === "in_preparation",
-      );
+      const inPrepEvent = events.find((e) => e.toStatus === "in_preparation");
       if (inPrepEvent) {
         prepTimeMs = Date.now() - inPrepEvent.timestamp;
         await ctx.db.patch(args.orderId, { prepTimeMs });
       }
     }
 
+    const firstTimeClosed =
+      newStatus === "picked_up" && prevStatus !== "picked_up";
+
     // Create order event
     await ctx.db.insert("orderEvents", {
       orderId: args.orderId,
-      fromStatus: order.status,
-      toStatus: args.toStatus,
+      fromStatus: prevStatus,
+      toStatus: newStatus,
+      stageId: targetStage._id,
+      stageName: targetStage.name,
       actorId: user._id,
       timestamp: Date.now(),
     });
 
-    // Shadow-write dailyStats (B2.2)
-    await ctx.runMutation(internal.dailyStats.upsertDailyStats, {
-      vendorId: order.vendorId,
-      branchId: order.branchId,
-      orderCreationTime: order._creationTime,
-      prevStatus: order.status,
-      newStatus: args.toStatus,
-      totalAmount:
-        args.toStatus === "picked_up" ? order.totalAmount : undefined,
-      prepTimeMs:
-        args.toStatus === "picked_up" ? order.prepTimeMs ?? prepTimeMs : undefined,
-      items:
-        args.toStatus === "picked_up"
+    // Shadow-write dailyStats (B2.2). El bucket "created" no se agrega acá
+    // (solo se registra al crear la orden vía incrementCreation).
+    if (newStatus !== "created") {
+      await ctx.runMutation(internal.dailyStats.upsertDailyStats, {
+        vendorId: order.vendorId,
+        branchId: order.branchId,
+        orderCreationTime: order._creationTime,
+        prevStatus,
+        newStatus,
+        totalAmount: firstTimeClosed ? order.totalAmount : undefined,
+        prepTimeMs: firstTimeClosed ? order.prepTimeMs ?? prepTimeMs : undefined,
+        items: firstTimeClosed
           ? order.items.map((item) => ({
               productId: item.productId,
               productName: item.productName,
@@ -889,23 +974,17 @@ export const transition = mutation({
               subtotal: item.subtotal,
             }))
           : undefined,
-    });
+      });
+    }
 
     // Notify customer of status change (skip if guest order — no user to notify)
     if (order.customerId) {
-      const statusMessages: Record<string, string> = {
-        paid: "Pago confirmado",
-        in_preparation: "Tu pedido está en preparación",
-        ready: "¡Tu pedido está listo!",
-        picked_up: "Pedido retirado",
-      };
-
       await ctx.runMutation(internal.notifications.enqueue, {
         userId: order.customerId,
         orderId: args.orderId,
         type: "browser",
         title: "Actualización del pedido",
-        body: statusMessages[args.toStatus] ?? `Pedido #${order.orderNumber}: ${args.toStatus}`,
+        body: `Pedido #${order.orderNumber}: ${targetStage.name}`,
       });
     }
   },
@@ -917,36 +996,54 @@ export const cancel = mutation({
     reason: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (identity === null) {
-      throw new Error("Not authenticated");
-    }
-
     const order = await ctx.db.get(args.orderId);
     if (order === null) {
       throw new Error("Order not found");
     }
 
-    // Only created or paid orders can be cancelled
-    if (order.status !== "created" && order.status !== "paid" && order.status !== "in_preparation") {
-      throw new Error(`Cannot cancel order in status "${order.status}"`);
+    // Cancelación disponible desde cualquier etapa no terminal, con permiso.
+    // El cliente puede cancelar su propio pedido temprano; el staff con permiso
+    // puede cancelar con autorización (casos especiales tras enviar a cocina).
+    const auth = await getAuthUser(ctx);
+    if (auth === null) throw new Error("Not authenticated");
+    const { user } = auth;
+    const isOwnerCustomer =
+      order.customerId !== undefined && order.customerId === user._id;
+    if (!isOwnerCustomer) {
+      const branch = await resolveBranchForVendor(
+        ctx,
+        order.vendorId,
+        order.branchId ?? undefined,
+      );
+      if (branch !== null) {
+        await requireBranchAccess(ctx, branch._id, "orders.manage");
+      } else {
+        await requirePermission(ctx, order.vendorId, "orders.manage");
+      }
     }
 
-    const user = await ctx.db
-      .query("users")
-      .withIndex("byExternalId", (q) => q.eq("externalId", identity.tokenIdentifier))
-      .unique();
-
-    if (user === null) {
-      throw new Error("User not found");
+    if (order.status === "picked_up" || order.status === "cancelled") {
+      throw new Error(`No se puede cancelar un pedido en "${order.status}"`);
     }
 
-    await ctx.db.patch(args.orderId, { status: "cancelled" });
+    const stages = await loadStages(
+      ctx,
+      order.vendorId,
+      order.branchId ?? undefined,
+    );
+    const cancelStage = cancellationStage(stages);
+
+    await ctx.db.patch(args.orderId, {
+      status: "cancelled",
+      stageId: cancelStage?._id ?? order.stageId,
+    });
 
     await ctx.db.insert("orderEvents", {
       orderId: args.orderId,
       fromStatus: order.status,
       toStatus: "cancelled",
+      stageId: cancelStage?._id,
+      stageName: cancelStage?.name ?? "Cancelado",
       actorId: user._id,
       timestamp: Date.now(),
     });
@@ -980,37 +1077,49 @@ export const cancel = mutation({
 export const markAsPaid = mutation({
   args: { orderId: v.id("orders") },
   handler: async (ctx, args) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (identity === null) {
-      throw new Error("Not authenticated");
-    }
-
     const order = await ctx.db.get(args.orderId);
     if (order === null) {
       throw new Error("Order not found");
     }
+
+    // Authorize with orders.manage (payment confirmation is a staff action).
+    const branch = await resolveBranchForVendor(
+      ctx,
+      order.vendorId,
+      order.branchId ?? undefined,
+    );
+    const auth =
+      branch !== null
+        ? await requireBranchAccess(ctx, branch._id, "orders.manage")
+        : await requirePermission(ctx, order.vendorId, "orders.manage");
+    const { user } = auth;
 
     // Only created orders can be marked as paid (cash payment by provider)
     if (order.status !== "created") {
       throw new Error("Only created orders can be marked as paid");
     }
 
+    const stages = await loadStages(
+      ctx,
+      order.vendorId,
+      order.branchId ?? undefined,
+    );
+    const paidStage = stageForBucket(stages, "paid");
+
     // Transition to paid status and update paymentStatus
     await ctx.db.patch(args.orderId, {
       status: "paid",
+      stageId: paidStage?._id ?? order.stageId,
       paymentStatus: "completed",
     });
-
-    const user = await ctx.db
-      .query("users")
-      .withIndex("byExternalId", (q) => q.eq("externalId", identity.tokenIdentifier))
-      .unique();
 
     await ctx.db.insert("orderEvents", {
       orderId: args.orderId,
       fromStatus: "created",
       toStatus: "paid",
-      actorId: user?._id,
+      stageId: paidStage?._id,
+      stageName: paidStage?.name ?? "Pagado",
+      actorId: user._id,
       timestamp: Date.now(),
     });
 
@@ -1111,6 +1220,115 @@ export const listByTableSession = query({
       )
       .order("desc")
       .collect();
+  },
+});
+
+/**
+ * Tablero dinámico de pedidos construido desde las etapas configuradas del
+ * comercio (EtapaCicloOrden). Devuelve las columnas (etapas del flujo) con sus
+ * pedidos actuales. Filtro opcional por garzón: solo las mesas asignadas.
+ */
+export const getBoard = query({
+  args: {
+    vendorId: v.id("vendors"),
+    branchId: v.optional(v.id("branches")),
+  },
+  handler: async (ctx, args) => {
+    const allStages = await loadStages(
+      ctx,
+      args.vendorId,
+      args.branchId,
+    );
+    const stages = allStages
+      .filter((s) => s.active && s.systemBucket !== "cancelled")
+      .sort((a, b) => a.sortOrder - b.sortOrder);
+
+    const columns = await Promise.all(
+      stages.map(async (stage) => {
+        const orders =
+          args.branchId !== undefined
+            ? await ctx.db
+                .query("orders")
+                .withIndex("byBranchAndStage", (q) =>
+                  q.eq("branchId", args.branchId).eq("stageId", stage._id),
+                )
+                .order("desc")
+                .collect()
+            : await ctx.db
+                .query("orders")
+                .withIndex("byVendorAndStage", (q) =>
+                  q.eq("vendorId", args.vendorId).eq("stageId", stage._id),
+                )
+                .order("desc")
+                .collect();
+
+        const filtered = orders;
+
+        // Etapas a las que puede avanzar cada pedido en esta columna.
+        const nextStages = allowedNextStages(allStages, stage).map((s) => ({
+          _id: s._id,
+          name: s.name,
+          role: s.role,
+          systemBucket: s.systemBucket,
+        }));
+
+        return {
+          stage: {
+            _id: stage._id,
+            name: stage.name,
+            role: stage.role,
+            systemBucket: stage.systemBucket,
+            targetMinutes: stage.targetMinutes,
+            sortOrder: stage.sortOrder,
+          },
+          nextStages,
+          orders: filtered,
+        };
+      }),
+    );
+
+    return { columns };
+  },
+});
+
+/** Etapas a las que puede avanzar un pedido puntual (para detalle/tracking). */
+export const allowedTransitionsForOrder = query({
+  args: { orderId: v.id("orders") },
+  handler: async (ctx, args) => {
+    const order = await ctx.db.get(args.orderId);
+    if (order === null) return { current: null, next: [] };
+    const stages = await loadStages(
+      ctx,
+      order.vendorId,
+      order.branchId ?? undefined,
+    );
+    const current = order.stageId
+      ? stages.find((s) => s._id === order.stageId) ?? null
+      : null;
+    const next = current !== null ? allowedNextStages(stages, current) : [];
+    return {
+      current: current
+        ? { _id: current._id, name: current.name, systemBucket: current.systemBucket }
+        : null,
+      next: next.map((s) => ({
+        _id: s._id,
+        name: s.name,
+        role: s.role,
+        systemBucket: s.systemBucket,
+      })),
+    };
+  },
+});
+
+/** Historial de eventos (etapas) de un pedido, ordenado cronológicamente. */
+export const listEvents = query({
+  args: { orderId: v.id("orders") },
+  handler: async (ctx, args) => {
+    const events = await ctx.db
+      .query("orderEvents")
+      .withIndex("byOrder", (q) => q.eq("orderId", args.orderId))
+      .collect();
+    return events.sort((a, b) => a.timestamp - b.timestamp);
   },
 });
 

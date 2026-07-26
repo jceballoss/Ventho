@@ -10,6 +10,22 @@ import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
 import { buildPromotionResolver } from "./promotions";
+import { loadStages, stageForBucket } from "./orderStages";
+
+/**
+ * Resuelve la etapa (EtapaCicloOrden) con bucket "paid" para una orden, usada
+ * por el webhook de Mercado Pago para mover la orden a la etapa de pago
+ * configurada por el comercio.
+ */
+async function resolvePaidStage(
+  ctx: MutationCtx,
+  vendorId: Id<"vendors">,
+  branchId: Id<"branches"> | undefined,
+): Promise<{ _id: Id<"orderStages">; name: string } | null> {
+  const stages = await loadStages(ctx, vendorId, branchId);
+  const stage = stageForBucket(stages, "paid");
+  return stage ? { _id: stage._id, name: stage.name } : null;
+}
 
 // ============================================================================
 // Helpers
@@ -581,8 +597,15 @@ export const processPaymentUpdate = internalMutation({
             const orderNumber = (vendor.lastOrderNumber ?? 0) + 1;
             await ctx.db.patch(vendor._id, { lastOrderNumber: orderNumber });
 
+            const paidStage = await resolvePaidStage(
+              ctx,
+              matchedOrder.vendorId,
+              matchedOrder.branchId ?? undefined,
+            );
+
             await ctx.db.patch(matchedOrder._id, {
               status: "paid",
+              stageId: paidStage?._id ?? matchedOrder.stageId,
               paymentStatus: "completed",
               paymentMethod: "mercadopago",
               paymentId: args.mpPaymentId,
@@ -594,6 +617,8 @@ export const processPaymentUpdate = internalMutation({
               orderId: matchedOrder._id,
               fromStatus: "created",
               toStatus: "paid",
+              stageId: paidStage?._id,
+              stageName: paidStage?.name ?? "Pagado",
               timestamp: Date.now(),
             });
 
@@ -642,8 +667,14 @@ export const processPaymentUpdate = internalMutation({
         }
 
         if (order && order.status === "created") {
+          const paidStage = await resolvePaidStage(
+            ctx,
+            order.vendorId,
+            order.branchId ?? undefined,
+          );
           await ctx.db.patch(order._id, {
             status: "paid",
+            stageId: paidStage?._id ?? order.stageId,
             paymentStatus: "completed",
             paymentMethod: "mercadopago",
             paymentId: args.mpPaymentId,
@@ -654,6 +685,8 @@ export const processPaymentUpdate = internalMutation({
             orderId: order._id,
             fromStatus: "created",
             toStatus: "paid",
+            stageId: paidStage?._id,
+            stageName: paidStage?.name ?? "Pagado",
             timestamp: Date.now(),
           });
 

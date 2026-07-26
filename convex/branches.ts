@@ -6,6 +6,7 @@ import {
   requirePermission,
   requireBranchAccess,
 } from "./authHelpers";
+import { branchConfigValidator } from "./schema";
 
 function slugify(input: string): string {
   return input
@@ -18,20 +19,7 @@ function slugify(input: string): string {
     .slice(0, 48);
 }
 
-const configValidator = v.object({
-  autoAcceptOrders: v.boolean(),
-  preparationTimeDefault: v.number(),
-  paymentMethods: v.array(v.string()),
-  whatsappNotifications: v.boolean(),
-  paymentMode: v.optional(v.union(v.literal("pay_first"), v.literal("pay_after"))),
-  mercadoPago: v.optional(v.object({
-    connected: v.boolean(),
-    publicKey: v.optional(v.string()),
-    mpUserId: v.optional(v.number()),
-    connectedAt: v.optional(v.number()),
-    refreshStatus: v.optional(v.union(v.literal("healthy"), v.literal("failed"))),
-  })),
-});
+const configValidator = branchConfigValidator;
 
 /**
  * List branches the current user can access for a vendor.

@@ -2,6 +2,8 @@ import { query, mutation, internalMutation } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { v } from "convex/values";
 import { getAuthUser, requirePermission } from "./authHelpers";
+import { seedDefaultStages } from "./orderStages";
+import { branchConfigValidator } from "./schema";
 
 export const generateUploadUrl = mutation({
   args: {},
@@ -105,6 +107,10 @@ export const create = mutation({
         config: defaultConfig,
         lastOrderNumber: 0,
       });
+
+      // Sembrar la plantilla por defecto del ciclo de vida de la orden
+      // (EtapaCicloOrden), editable luego desde Ajustes.
+      await seedDefaultStages(ctx, vendorId, undefined);
     }
 
     return vendorId;
@@ -201,24 +207,7 @@ export const update = mutation({
     rubroId: v.optional(v.id("cuisineCategories")),
     // Clears the rubro (patching a field to undefined deletes it).
     removeRubro: v.optional(v.boolean()),
-    config: v.optional(
-      v.object({
-        autoAcceptOrders: v.boolean(),
-        preparationTimeDefault: v.number(),
-        paymentMethods: v.array(v.string()),
-        whatsappNotifications: v.boolean(),
-        paymentMode: v.optional(v.union(v.literal("pay_first"), v.literal("pay_after"))),
-        mercadoPago: v.optional(
-          v.object({
-            connected: v.boolean(),
-            publicKey: v.optional(v.string()),
-            mpUserId: v.optional(v.number()),
-            connectedAt: v.optional(v.number()),
-            refreshStatus: v.optional(v.union(v.literal("healthy"), v.literal("failed"))),
-          }),
-        ),
-      }),
-    ),
+    config: v.optional(branchConfigValidator),
   },
   handler: async (ctx, args) => {
     await requirePermission(ctx, args.vendorId, "vendor.update");

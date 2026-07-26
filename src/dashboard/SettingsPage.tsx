@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { useState, useEffect, useRef } from "react";
 import { Upload, X, Download, Copy, Image as ImageIcon } from "lucide-react";
 import { useActiveBranch } from "@/shared/hooks/useActiveBranch";
+import { OrderStagesEditor } from "@/orders/OrderStagesEditor";
 
 const PAYMENT_MODE_LABELS: Record<"pay_first" | "pay_after", string> = {
   pay_after: "Pago después — el pedido se crea inmediatamente",
@@ -722,6 +723,16 @@ export function SettingsPage() {
                 className="h-11"
               />
             </Field>
+          </SettingsSection>
+        )}
+
+        {/* Ciclo de vida de la orden (EtapaCicloOrden) */}
+        {!isProductora && vendor && (
+          <SettingsSection
+            title="Ciclo de vida de la orden"
+            description="Definí las etapas por las que pasa cada pedido: nombre, orden, responsable, tiempo objetivo y si son obligatorias o saltables."
+          >
+            <OrderStagesEditor vendorId={vendor._id} branchId={branch?._id} />
           </SettingsSection>
         )}
 
