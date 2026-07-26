@@ -2,7 +2,7 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
 /** Shared operational config for vendors (legacy) and branches. */
-const branchConfigValidator = v.object({
+export const branchConfigValidator = v.object({
   autoAcceptOrders: v.boolean(),
   preparationTimeDefault: v.number(),
   paymentMethods: v.array(v.string()),
@@ -382,6 +382,9 @@ export default defineSchema({
     customerName: v.optional(v.string()),
     customerPhone: v.optional(v.string()),
     guestPhone: v.optional(v.string()),
+    // Legacy coarse status bucket. The configurable workflow lives in
+    // `orderStages` + `stageId`; this field is derived from the current stage's
+    // `systemBucket` and kept for stats/indexes/notifications compatibility.
     status: v.union(
       v.literal("created"),
       v.literal("paid"),
@@ -390,6 +393,9 @@ export default defineSchema({
       v.literal("picked_up"),
       v.literal("cancelled"),
     ),
+    // Current configurable stage (EtapaCicloOrden). Optional until migrated;
+    // always set on new orders.
+    stageId: v.optional(v.id("orderStages")),
     paymentStatus: v.union(
       v.literal("pending"),
       v.literal("completed"),
@@ -430,6 +436,8 @@ export default defineSchema({
   })
     .index("byVendorAndStatus", ["vendorId", "status"])
     .index("byBranchAndStatus", ["branchId", "status"])
+    .index("byVendorAndStage", ["vendorId", "stageId"])
+    .index("byBranchAndStage", ["branchId", "stageId"])
     .index("byCustomer", ["customerId"])
     .index("byVendorAndOrderNumber", ["vendorId", "orderNumber"])
     .index("byBranchAndOrderNumber", ["branchId", "orderNumber"])
@@ -441,9 +449,52 @@ export default defineSchema({
     orderId: v.id("orders"),
     fromStatus: v.optional(v.string()),
     toStatus: v.string(),
+    // Configurable stage this transition landed on (+ denormalized name so
+    // reports resolve even if the stage is later renamed/deactivated).
+    stageId: v.optional(v.id("orderStages")),
+    stageName: v.optional(v.string()),
     actorId: v.optional(v.id("users")),
     timestamp: v.number(),
   }).index("byOrder", ["orderId"]),
+
+  // --- EtapaCicloOrden: configurable order lifecycle stages ---
+  // Source of truth for the order workflow. Each vendor (optionally per branch)
+  // defines its own ordered stages: name, order, responsible role, optional
+  // target time (for KPI thresholds) and whether the stage is required or
+  // skippable. `systemBucket` anchors payment/stats/notification semantics so
+  // the rest of the platform stays workflow-agnostic. Stages are soft-deleted
+  // (active=false) to preserve historical reports.
+  orderStages: defineTable({
+    vendorId: v.id("vendors"),
+    branchId: v.optional(v.id("branches")),
+    name: v.string(),
+    sortOrder: v.number(),
+    role: v.union(
+      v.literal("system"),
+      v.literal("caja"),
+      v.literal("cocina"),
+      v.literal("garzon"),
+      v.literal("admin"),
+      v.literal("any"),
+    ),
+    targetMinutes: v.optional(v.number()),
+    isRequired: v.boolean(),
+    systemBucket: v.union(
+      v.literal("created"),
+      v.literal("paid"),
+      v.literal("in_preparation"),
+      v.literal("ready"),
+      v.literal("picked_up"),
+      v.literal("cancelled"),
+    ),
+    // Al entrar a esta etapa se descuentan insumos (BOM) y stock del producto.
+    consumesInventory: v.boolean(),
+    active: v.boolean(),
+  })
+    .index("byVendor", ["vendorId"])
+    .index("byBranch", ["branchId"])
+    .index("byVendorAndActive", ["vendorId", "active"])
+    .index("byBranchAndActive", ["branchId", "active"]),
 
   vendorSessions: defineTable({
     vendorId: v.id("vendors"),

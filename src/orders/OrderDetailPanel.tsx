@@ -57,29 +57,28 @@ const PAYMENT_METHOD_LABELS: Record<string, string> = {
   transfer: "Transferencia",
 };
 
-// ─── Status configuration ───────────────────────────────────
+// ─── Stage (bucket) presentation ─────────────────────────────
+// Los colores/íconos se derivan del `systemBucket` de cada etapa configurada,
+// de modo que el comercio puede renombrar/reordenar sus etapas libremente.
 
-interface StepConfig {
-  key: string;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-  colorVar: string;
-  lightColorVar: string;
-}
+type Bucket = "created" | "paid" | "in_preparation" | "ready" | "picked_up" | "cancelled";
 
-const STEPS: StepConfig[] = [
-  { key: "created", label: "Creado", icon: ClipboardList, colorVar: "var(--status-new)", lightColorVar: "var(--status-new-light)" },
-  { key: "paid", label: "Pagado", icon: CreditCard, colorVar: "var(--status-paid)", lightColorVar: "var(--status-paid-light)" },
-  { key: "in_preparation", label: "Preparando", icon: ChefHat, colorVar: "var(--status-preparing)", lightColorVar: "var(--status-preparing-light)" },
-  { key: "ready", label: "Listo", icon: CheckCircle2, colorVar: "var(--status-ready)", lightColorVar: "var(--status-ready-light)" },
-  { key: "picked_up", label: "Retirado", icon: Package, colorVar: "var(--status-new)", lightColorVar: "var(--status-new-light)" },
-];
+const BUCKET_ICON: Record<Bucket, React.ComponentType<{ className?: string }>> = {
+  created: ClipboardList,
+  paid: CreditCard,
+  in_preparation: ChefHat,
+  ready: CheckCircle2,
+  picked_up: Package,
+  cancelled: AlertTriangle,
+};
 
-const NEXT_ACTION: Record<string, { label: string; toStatus: string; colorVar: string }> = {
-  created: { label: "Confirmar pago", toStatus: "paid", colorVar: "var(--status-paid)" },
-  paid: { label: "Marcar en preparación", toStatus: "in_preparation", colorVar: "var(--status-preparing)" },
-  in_preparation: { label: "Marcar listo", toStatus: "ready", colorVar: "var(--status-ready)" },
-  ready: { label: "Marcar retirado", toStatus: "picked_up", colorVar: "var(--status-new)" },
+const BUCKET_COLOR: Record<Bucket, string> = {
+  created: "var(--status-new)",
+  paid: "var(--status-paid)",
+  in_preparation: "var(--status-preparing)",
+  ready: "var(--status-ready)",
+  picked_up: "var(--status-new)",
+  cancelled: "var(--status-cancelled)",
 };
 
 // ─── Props ──────────────────────────────────────────────────
@@ -99,42 +98,37 @@ export function OrderDetailPanel({ orderId, open, onClose }: OrderDetailPanelPro
     orderId ? { orderId } : "skip",
   );
   const transition = useMutation(api.orders.transition);
-  const markAsPaid = useMutation(api.orders.markAsPaid);
   const cancel = useMutation(api.orders.cancel);
 
-  const status = order?.status as string | undefined;
-  const nextAction = status ? NEXT_ACTION[status] : undefined;
-  const canCancel = status === "created" || status === "paid" || status === "in_preparation";
+  const stages = useQuery(
+    api.orderStages.listForVendor,
+    order ? { vendorId: order.vendorId, branchId: order.branchId ?? undefined } : "skip",
+  );
+  const transitions = useQuery(
+    api.orders.allowedTransitionsForOrder,
+    orderId ? { orderId } : "skip",
+  );
 
-  const handleAdvance = useCallback(async () => {
-    if (!order || !nextAction) return;
-    const previousStatus = status;
-    try {
-      if (status === "created" && nextAction.toStatus === "paid") {
-        await markAsPaid({ orderId: order._id });
-      } else {
-        await transition({ orderId: order._id, toStatus: nextAction.toStatus as "paid" | "in_preparation" | "ready" | "picked_up" });
+  const status = order?.status as Bucket | undefined;
+  const nextStages = transitions?.next ?? [];
+  const canCancel =
+    status !== undefined && status !== "picked_up" && status !== "cancelled";
+
+  const handleAdvance = useCallback(
+    async (toStageId: Id<"orderStages">) => {
+      if (!order) return;
+      try {
+        await transition({ orderId: order._id, toStageId });
+        toast.success("Etapa actualizada");
+        onClose();
+      } catch (err: unknown) {
+        const message =
+          err instanceof Error ? err.message : "Error al actualizar la etapa";
+        toast.error(message);
       }
-      toast.success("Estado actualizado", {
-        action: {
-          label: "Deshacer",
-          onClick: async () => {
-            try {
-              await transition({ orderId: order._id, toStatus: previousStatus as "paid" | "in_preparation" | "ready" | "picked_up" });
-              toast.success("Estado revertido");
-            } catch {
-              toast.error("No se pudo revertir");
-            }
-          },
-        },
-        duration: 5000,
-      });
-      onClose();
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Error al actualizar estado";
-      toast.error(message);
-    }
-  }, [order, nextAction, status, markAsPaid, transition, onClose]);
+    },
+    [order, transition, onClose],
+  );
 
   const handleCancel = useCallback(async () => {
     if (!order) return;
@@ -215,20 +209,29 @@ export function OrderDetailPanel({ orderId, open, onClose }: OrderDetailPanelPro
 
               {/* Scrollable content */}
               <div className="flex-1 overflow-y-auto px-5 py-5 space-y-6">
-                {/* Vertical status stepper */}
+                {/* Vertical stage stepper (dinámico según etapas configuradas) */}
                 <section aria-label="Estado del pedido">
-                  <VerticalStepper currentStatus={status!} />
-                  {nextAction && (
-                    <Button
-                      className="w-full h-12 mt-4 text-sm font-semibold transition-colors duration-150"
-                      style={{
-                        backgroundColor: nextAction.colorVar,
-                        color: "white",
-                      }}
-                      onClick={handleAdvance}
-                    >
-                      {nextAction.label}
-                    </Button>
+                  <VerticalStepper
+                    stages={stages ?? []}
+                    currentStageId={order.stageId ?? null}
+                    isCancelled={status === "cancelled"}
+                  />
+                  {nextStages.length > 0 && (
+                    <div className="flex flex-col gap-2 mt-4">
+                      {nextStages.map((stage) => (
+                        <Button
+                          key={stage._id}
+                          className="w-full h-12 text-sm font-semibold transition-colors duration-150"
+                          style={{
+                            backgroundColor: BUCKET_COLOR[stage.systemBucket as Bucket],
+                            color: "white",
+                          }}
+                          onClick={() => handleAdvance(stage._id)}
+                        >
+                          Avanzar a: {stage.name}
+                        </Button>
+                      ))}
+                    </div>
                   )}
                 </section>
 
@@ -351,9 +354,27 @@ export function OrderDetailPanel({ orderId, open, onClose }: OrderDetailPanelPro
 
 // ─── Vertical Stepper ───────────────────────────────────────
 
-function VerticalStepper({ currentStatus }: { currentStatus: string }) {
-  const isCancelled = currentStatus === "cancelled";
-  const activeIndex = STEPS.findIndex((s) => s.key === currentStatus);
+type StageLite = {
+  _id: Id<"orderStages">;
+  name: string;
+  systemBucket: string;
+  sortOrder: number;
+};
+
+function VerticalStepper({
+  stages,
+  currentStageId,
+  isCancelled,
+}: {
+  stages: StageLite[];
+  currentStageId: Id<"orderStages"> | null;
+  isCancelled: boolean;
+}) {
+  // Etapas del flujo (excluye cancelación), ordenadas.
+  const flow = stages
+    .filter((s) => s.systemBucket !== "cancelled")
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+  const activeIndex = flow.findIndex((s) => s._id === currentStageId);
 
   if (isCancelled) {
     return (
@@ -377,15 +398,17 @@ function VerticalStepper({ currentStatus }: { currentStatus: string }) {
   return (
     <div className="py-1" role="list" aria-label="Progreso del pedido">
       <div className="space-y-0">
-        {STEPS.map((step, index) => {
-          const isCompleted = index < activeIndex;
+        {flow.map((step, index) => {
+          const isCompleted = activeIndex >= 0 && index < activeIndex;
           const isCurrent = index === activeIndex;
-          const isFuture = index > activeIndex;
-          const Icon = step.icon;
+          const isFuture = activeIndex < 0 || index > activeIndex;
+          const bucket = step.systemBucket as Bucket;
+          const Icon = BUCKET_ICON[bucket] ?? ClipboardList;
+          const colorVar = BUCKET_COLOR[bucket] ?? "var(--status-new)";
 
           return (
             <div
-              key={step.key}
+              key={step._id}
               role="listitem"
               aria-current={isCurrent ? "step" : undefined}
               className="flex items-start gap-3 relative"
@@ -396,7 +419,7 @@ function VerticalStepper({ currentStatus }: { currentStatus: string }) {
                   className="absolute left-[15px] top-0 -translate-y-full w-px h-3"
                   style={{
                     backgroundColor: isCompleted || isCurrent
-                      ? step.colorVar
+                      ? colorVar
                       : "var(--border)",
                   }}
                 />
@@ -412,9 +435,9 @@ function VerticalStepper({ currentStatus }: { currentStatus: string }) {
                 )}
                 style={
                   isCompleted
-                    ? { backgroundColor: step.colorVar, color: "white" }
+                    ? { backgroundColor: colorVar, color: "white" }
                     : isCurrent
-                      ? { backgroundColor: "var(--card)", borderColor: step.colorVar, color: step.colorVar, "--tw-ring-color": step.colorVar } as React.CSSProperties
+                      ? { backgroundColor: "var(--card)", borderColor: colorVar, color: colorVar, "--tw-ring-color": colorVar } as React.CSSProperties
                       : undefined
                 }
               >
@@ -429,10 +452,10 @@ function VerticalStepper({ currentStatus }: { currentStatus: string }) {
                     (isCompleted || isCurrent) ? "font-medium" : "text-muted-foreground",
                   )}
                   style={
-                    isCompleted || isCurrent ? { color: step.colorVar } : undefined
+                    isCompleted || isCurrent ? { color: colorVar } : undefined
                   }
                 >
-                  {step.label}
+                  {step.name}
                 </span>
                 {isCurrent && (
                   <span className="block text-xs text-muted-foreground mt-0.5">

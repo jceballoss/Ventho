@@ -9,6 +9,8 @@ import {
   Clock,
   ChefHat,
   CheckCircle2,
+  Package,
+  CreditCard,
   LayoutGrid,
   List,
 } from "lucide-react";
@@ -17,53 +19,45 @@ import { OrderDetailPanel } from "@/orders/OrderDetailPanel";
 import { ManualOrderDialog } from "@/orders/ManualOrderDialog";
 import { OrderListView } from "@/orders/OrderListView";
 import { cn } from "@/lib/utils";
+import type { FunctionReturnType } from "convex/server";
 import type { Id } from "../../convex/_generated/dataModel";
 
-type OrderStatus = "created" | "paid" | "in_preparation" | "ready";
+type BoardColumn = FunctionReturnType<typeof api.orders.getBoard>["columns"][number];
 
-interface StatusColumnDef {
-  status: OrderStatus;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-  colorVar: string;
-  lightColorVar: string;
-  emptyMessage: string;
-}
+type Bucket =
+  | "created"
+  | "paid"
+  | "in_preparation"
+  | "ready"
+  | "picked_up"
+  | "cancelled";
 
-const STATUS_COLUMNS: StatusColumnDef[] = [
-  {
-    status: "created",
-    label: "Nuevo",
-    icon: ClipboardList,
-    colorVar: "var(--status-new)",
-    lightColorVar: "var(--status-new-light)",
-    emptyMessage: "Cuando entren pedidos nuevos, aparecerán aquí",
-  },
-  {
-    status: "paid",
-    label: "Pagado",
-    icon: Clock,
-    colorVar: "var(--status-paid)",
-    lightColorVar: "var(--status-paid-light)",
-    emptyMessage: "Los pedidos pagados aparecerán aquí",
-  },
-  {
-    status: "in_preparation",
-    label: "Preparando",
-    icon: ChefHat,
-    colorVar: "var(--status-preparing)",
-    lightColorVar: "var(--status-preparing-light)",
-    emptyMessage: "Los pedidos en preparación aparecerán aquí",
-  },
-  {
-    status: "ready",
-    label: "Listo",
-    icon: CheckCircle2,
-    colorVar: "var(--status-ready)",
-    lightColorVar: "var(--status-ready-light)",
-    emptyMessage: "Los pedidos listos para retirar aparecerán aquí",
-  },
-];
+const BUCKET_ICON: Record<Bucket, React.ComponentType<{ className?: string }>> = {
+  created: ClipboardList,
+  paid: CreditCard,
+  in_preparation: ChefHat,
+  ready: CheckCircle2,
+  picked_up: Package,
+  cancelled: Clock,
+};
+
+const BUCKET_COLOR: Record<Bucket, string> = {
+  created: "var(--status-new)",
+  paid: "var(--status-paid)",
+  in_preparation: "var(--status-preparing)",
+  ready: "var(--status-ready)",
+  picked_up: "var(--status-new)",
+  cancelled: "var(--status-cancelled)",
+};
+
+const BUCKET_LIGHT: Record<Bucket, string> = {
+  created: "var(--status-new-light)",
+  paid: "var(--status-paid-light)",
+  in_preparation: "var(--status-preparing-light)",
+  ready: "var(--status-ready-light)",
+  picked_up: "var(--status-new-light)",
+  cancelled: "var(--status-cancelled-light)",
+};
 
 function elapsedMinutes(timestamp: number, now: number): number {
   return Math.floor((now - timestamp) / 60000);
@@ -131,7 +125,7 @@ export function OrderBoardPage() {
 
   const [selectedOrderId, setSelectedOrderId] = useState<Id<"orders"> | null>(null);
   const [manualOrderOpen, setManualOrderOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<OrderStatus>("created");
+  const [activeTab, setActiveTab] = useState<string | null>(null);
 
   // View mode: persisted in localStorage so it survives reloads.
   const [viewMode, setViewMode] = useState<"kanban" | "list">(() => {
@@ -160,6 +154,22 @@ export function OrderBoardPage() {
     return () => clearInterval(id);
   }, []);
 
+  const board = useQuery(
+    api.orders.getBoard,
+    vendor
+      ? { vendorId: vendor._id, branchId: branch?._id }
+      : "skip",
+  );
+
+  const columns = board?.columns ?? [];
+
+  // Default the mobile tab to the first stage once loaded.
+  useEffect(() => {
+    if (activeTab === null && columns.length > 0) {
+      setActiveTab(columns[0].stage._id);
+    }
+  }, [activeTab, columns]);
+
   const handleOrderClick = useCallback((orderId: Id<"orders">) => {
     setSelectedOrderId(orderId);
   }, []);
@@ -170,14 +180,12 @@ export function OrderBoardPage() {
 
   useEffect(() => {
     if (!selectedOrderId) return;
-
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
         e.preventDefault();
         handleClosePanel();
       }
     }
-
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [selectedOrderId, handleClosePanel]);
@@ -218,11 +226,10 @@ export function OrderBoardPage() {
             Tablero de pedidos
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Seguimiento en vivo de tus pedidos
+            Seguimiento en vivo · etapas configurables en Ajustes
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          {/* View toggle — segmented control */}
           <div
             className="flex items-center rounded-lg bg-muted p-0.5"
             role="group"
@@ -269,69 +276,67 @@ export function OrderBoardPage() {
       </div>
 
       {viewMode === "kanban" ? (
-        <>
-          {/* Mobile: Tabs */}
-          <div className="lg:hidden">
-            <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as OrderStatus)}>
-              <TabsList className="w-full">
-              {STATUS_COLUMNS.map((col) => (
-                <TabsTrigger
-                  key={col.status}
-                  value={col.status}
-                  className="flex items-center gap-1.5 justify-center flex-1"
-                >
-                  <col.icon className="size-4 shrink-0" />
-                  <span>{col.label}</span>
-                  <OrderCountBadge
-                    vendorId={vendor._id}
-                    branchId={branch?._id}
-                    status={col.status}
-                    lightColorVar={col.lightColorVar}
-                    colorVar={col.colorVar}
-                    isSelected={activeTab === col.status}
-                  />
-                </TabsTrigger>
-              ))}
-              </TabsList>
-
-              {STATUS_COLUMNS.map((col) => (
-                <TabsContent key={col.status} value={col.status} className="mt-3">
-                  <OrderColumn
-                    vendorId={vendor._id}
-                    branchId={branch?._id}
-                    status={col.status}
-                    label={col.label}
-                    icon={col.icon}
-                    colorVar={col.colorVar}
-                    lightColorVar={col.lightColorVar}
-                    emptyMessage={col.emptyMessage}
-                    now={now}
-                    onOrderClick={handleOrderClick}
-                  />
-                </TabsContent>
-              ))}
-            </Tabs>
-          </div>
-
-          {/* Desktop: 4-column Kanban */}
-          <div className="hidden lg:grid lg:grid-cols-4 lg:gap-4">
-            {STATUS_COLUMNS.map((col) => (
-              <OrderColumn
-                key={col.status}
-                vendorId={vendor._id}
-                branchId={branch?._id}
-                status={col.status}
-                label={col.label}
-                icon={col.icon}
-                colorVar={col.colorVar}
-                lightColorVar={col.lightColorVar}
-                emptyMessage={col.emptyMessage}
-                now={now}
-                onOrderClick={handleOrderClick}
-              />
+        board === undefined ? (
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="rounded-xl border border-border bg-secondary p-2.5 space-y-2.5 min-h-[300px]">
+                <OrderCardSkeleton />
+                <OrderCardSkeleton />
+              </div>
             ))}
           </div>
-        </>
+        ) : (
+          <>
+            {/* Mobile: Tabs */}
+            <div className="lg:hidden">
+              <Tabs
+                value={activeTab ?? columns[0]?.stage._id}
+                onValueChange={(v) => setActiveTab(v)}
+              >
+                <TabsList className="w-full overflow-x-auto">
+                  {columns.map((col) => {
+                    const bucket = col.stage.systemBucket as Bucket;
+                    const Icon = BUCKET_ICON[bucket] ?? ClipboardList;
+                    return (
+                      <TabsTrigger
+                        key={col.stage._id}
+                        value={col.stage._id}
+                        className="flex items-center gap-1.5 justify-center flex-1 whitespace-nowrap"
+                      >
+                        <Icon className="size-4 shrink-0" />
+                        <span>{col.stage.name}</span>
+                        <span
+                          className="text-[0.625rem] leading-none font-semibold px-1.5 py-0.5 rounded-full min-w-5 text-center"
+                          style={{
+                            backgroundColor: BUCKET_LIGHT[bucket],
+                            color: BUCKET_COLOR[bucket],
+                          }}
+                        >
+                          {col.orders.length}
+                        </span>
+                      </TabsTrigger>
+                    );
+                  })}
+                </TabsList>
+
+                {columns.map((col) => (
+                  <TabsContent key={col.stage._id} value={col.stage._id} className="mt-3">
+                    <OrderColumn column={col} now={now} onOrderClick={handleOrderClick} />
+                  </TabsContent>
+                ))}
+              </Tabs>
+            </div>
+
+            {/* Desktop: dynamic columns (horizontal scroll if many stages) */}
+            <div className="hidden lg:flex lg:gap-4 lg:overflow-x-auto lg:pb-2">
+              {columns.map((col) => (
+                <div key={col.stage._id} className="min-w-[260px] flex-1">
+                  <OrderColumn column={col} now={now} onOrderClick={handleOrderClick} />
+                </div>
+              ))}
+            </div>
+          </>
+        )
       ) : (
         <OrderListView
           vendorId={vendor._id}
@@ -349,7 +354,6 @@ export function OrderBoardPage() {
         onCreated={(orderId) => setSelectedOrderId(orderId)}
       />
 
-      {/* Slide-over panel */}
       <OrderDetailPanel
         orderId={selectedOrderId}
         open={selectedOrderId !== null}
@@ -359,147 +363,39 @@ export function OrderBoardPage() {
   );
 }
 
-function OrderCountBadge({
-  vendorId,
-  branchId,
-  status,
-  lightColorVar,
-  colorVar,
-  isSelected,
-}: {
-  vendorId: Id<"vendors">;
-  branchId?: Id<"branches">;
-  status: OrderStatus;
-  lightColorVar: string;
-  colorVar: string;
-  isSelected: boolean;
-}) {
-  const orders = useQuery(api.orders.listByVendorAndStatus, { vendorId, branchId, status });
-
-  if (orders === undefined) return null;
-
-  return (
-    <span
-      className="text-[0.625rem] leading-none font-semibold px-1.5 py-0.5 rounded-full min-w-5 text-center"
-      style={{
-        backgroundColor: isSelected ? "rgba(255,255,255,0.2)" : lightColorVar,
-        color: isSelected ? "white" : colorVar,
-      }}
-    >
-      {orders.length}
-    </span>
-  );
-}
-
 function OrderColumn({
-  vendorId,
-  branchId,
-  status,
-  label,
-  icon: Icon,
-  colorVar,
-  lightColorVar,
-  emptyMessage,
+  column,
   now,
   onOrderClick,
 }: {
-  vendorId: Id<"vendors">;
-  branchId?: Id<"branches">;
-  status: OrderStatus;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-  colorVar: string;
-  lightColorVar: string;
-  emptyMessage: string;
+  column: BoardColumn;
   now: number;
   onOrderClick: (orderId: Id<"orders">) => void;
 }) {
-  const orders = useQuery(api.orders.listByVendorAndStatus, { vendorId, branchId, status });
-
-  function handleCardKeyDown(e: React.KeyboardEvent, orderId: Id<"orders">) {
-    const card = e.currentTarget as HTMLElement;
-
-    switch (e.key) {
-      case "ArrowDown": {
-        e.preventDefault();
-        const column = card.closest("[data-column-status]");
-        const cards = column?.querySelectorAll<HTMLElement>("[data-order-id]");
-        if (cards && cards.length > 0) {
-          const currentIndex = Array.from(cards).indexOf(card);
-          const nextCard = cards[currentIndex + 1] as HTMLElement | undefined;
-          nextCard?.focus();
-        }
-        break;
-      }
-      case "ArrowUp": {
-        e.preventDefault();
-        const column = card.closest("[data-column-status]");
-        const cards = column?.querySelectorAll<HTMLElement>("[data-order-id]");
-        if (cards && cards.length > 0) {
-          const currentIndex = Array.from(cards).indexOf(card);
-          const prevCard = cards[currentIndex - 1] as HTMLElement | undefined;
-          prevCard?.focus();
-        }
-        break;
-      }
-      case "ArrowRight": {
-        e.preventDefault();
-        const column = card.closest("[data-column-status]") as HTMLElement;
-        const nextColumn = column?.nextElementSibling as HTMLElement;
-        if (nextColumn) {
-          const firstCard = nextColumn.querySelector<HTMLElement>("[data-order-id]");
-          firstCard?.focus();
-        }
-        break;
-      }
-      case "ArrowLeft": {
-        e.preventDefault();
-        const column = card.closest("[data-column-status]") as HTMLElement;
-        const prevColumn = column?.previousElementSibling as HTMLElement;
-        if (prevColumn) {
-          const firstCard = prevColumn.querySelector<HTMLElement>("[data-order-id]");
-          firstCard?.focus();
-        }
-        break;
-      }
-      case "Enter":
-      case " ": {
-        e.preventDefault();
-        onOrderClick(orderId);
-        break;
-      }
-    }
-  }
+  const bucket = column.stage.systemBucket as Bucket;
+  const Icon = BUCKET_ICON[bucket] ?? ClipboardList;
+  const colorVar = BUCKET_COLOR[bucket] ?? "var(--status-new)";
+  const lightColorVar = BUCKET_LIGHT[bucket] ?? "var(--status-new-light)";
+  const orders = column.orders;
+  const target = column.stage.targetMinutes;
 
   return (
-    <div
-      data-column-status={status}
-      className="flex flex-col overflow-hidden rounded-xl border border-border bg-secondary min-h-[300px] lg:min-h-[610px]"
-    >
-      {/* Column header */}
+    <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-secondary min-h-[300px] lg:min-h-[610px]">
       <div className="flex items-center justify-between gap-2 px-3 py-2.5 border-b border-border bg-card/60">
         <div
           className="flex items-center gap-2 text-sm font-semibold"
           style={{ color: colorVar }}
         >
           <Icon className="size-4 shrink-0" />
-          <span>{label}</span>
+          <span className="truncate">{column.stage.name}</span>
         </div>
-        {orders !== undefined && (
-          <span className="inline-flex items-center justify-center min-w-7 h-6 px-2 rounded-full border border-border bg-card text-xs font-semibold text-foreground tabular-nums">
-            {orders.length}
-          </span>
-        )}
+        <span className="inline-flex items-center justify-center min-w-7 h-6 px-2 rounded-full border border-border bg-card text-xs font-semibold text-foreground tabular-nums">
+          {orders.length}
+        </span>
       </div>
 
-      {/* Orders list */}
       <div className="flex flex-1 flex-col gap-2.5 p-2.5">
-        {orders === undefined ? (
-          <>
-            <OrderCardSkeleton />
-            <OrderCardSkeleton />
-          </>
-        ) : orders.length === 0 ? (
+        {orders.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center px-4 py-10 text-center">
             <div
               className="rounded-full p-2.5 mb-3"
@@ -508,19 +404,20 @@ function OrderColumn({
               <Icon className="size-5" />
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-[24ch]">
-              {emptyMessage}
+              Sin pedidos en esta etapa
             </p>
           </div>
         ) : (
           orders.map((order) => {
             const itemsCount = order.items.length;
+            const mins = elapsedMinutes(order._creationTime, now);
+            const overdue = target !== undefined && mins > target;
 
             return (
               <div
                 key={order._id}
                 className="group cursor-pointer focus-visible:outline-none"
                 onClick={() => onOrderClick(order._id)}
-                onKeyDown={(e) => handleCardKeyDown(e, order._id)}
                 tabIndex={0}
                 role="button"
                 aria-label={`Pedido #${order.orderNumber} de ${order.pickupName}`}
@@ -532,25 +429,27 @@ function OrderColumn({
                   className="rounded-[10px] gap-0! focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
                   <CardContent className="flex flex-col gap-2">
-                    {/* Top: order number + elapsed time */}
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[1.9rem] leading-none font-bold tracking-[-0.03em] tabular-nums">
                         #{order.orderNumber}
                       </span>
-                      <span className="text-xs font-semibold tabular-nums whitespace-nowrap text-muted-foreground">
+                      <span
+                        className={cn(
+                          "text-xs font-semibold tabular-nums whitespace-nowrap",
+                          overdue ? "text-[var(--status-cancelled)]" : "text-muted-foreground",
+                        )}
+                      >
                         {formatElapsed(order._creationTime, now)}
+                        {overdue ? " ⚠" : ""}
                       </span>
                     </div>
 
-                    {/* Pickup name */}
                     <p className="text-sm font-semibold truncate" title={order.pickupName}>
                       {order.pickupName}
                     </p>
 
-                    {/* Item summary */}
                     <OrderItemSummary items={order.items} />
 
-                    {/* Footer: items count + total */}
                     <div className="border-t border-border/60 pt-2 mt-0.5 text-xs font-medium tabular-nums">
                       {itemsCount} {itemsCount === 1 ? "item" : "items"} · {formatPrice(order.totalAmount)}
                     </div>
