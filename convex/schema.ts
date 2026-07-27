@@ -18,6 +18,12 @@ export const branchConfigValidator = v.object({
   // --- Propinas (tips) ---
   tipEnabled: v.optional(v.boolean()),
   tipSuggestedPercents: v.optional(v.array(v.number())), // ej. [10, 15, 20]
+  // --- Fidelización (loyalty) ---
+  loyaltyEnabled: v.optional(v.boolean()),
+  // Puntos otorgados por unidad de moneda gastada (ej. 1 punto por $100 => 0.01).
+  loyaltyPointsPerCurrency: v.optional(v.number()),
+  // Valor de canje: cuánto vale 1 punto al redimir (ej. 1 punto = $1 => 1).
+  loyaltyRedeemValue: v.optional(v.number()),
 });
 
 export default defineSchema({
@@ -806,4 +812,20 @@ export default defineSchema({
     .index("byVendor", ["vendorId"])
     .index("byVendorAndUser", ["vendorId", "userId"])
     .index("byVendorAndPhone", ["vendorId", "phone"]),
+
+  // --- Fidelización: movimientos de puntos ---
+  loyaltyTransactions: defineTable({
+    vendorId: v.id("vendors"),
+    accountId: v.id("loyaltyAccounts"),
+    orderId: v.optional(v.id("orders")),
+    type: v.union(
+      v.literal("earn"),
+      v.literal("redeem"),
+      v.literal("adjust"),
+    ),
+    points: v.number(), // positivo suma, negativo resta
+    createdAt: v.number(),
+  })
+    .index("byAccount", ["accountId"])
+    .index("byVendor", ["vendorId"]),
 });

@@ -31,6 +31,7 @@ import {
   Building2,
   ChefHat,
   Boxes,
+  HeartHandshake,
 } from "lucide-react";
 import { ActiveBranchProvider, useActiveBranch } from "@/shared/hooks/useActiveBranch";
 import { BranchSelector } from "@/branches/BranchSelector";
@@ -58,6 +59,7 @@ const gastronomicNavItems: NavItem[] = [
   { href: "/dashboard/inventory", label: "Inventario", icon: Boxes, action: "stock.manage" },
   { href: "/dashboard/promotions", label: "Promociones", icon: Tag, action: "promotions.manage" },
   { href: "/dashboard/marketing", label: "Marketing", icon: Megaphone, action: "promotions.manage" },
+  { href: "/dashboard/loyalty", label: "Fidelización", icon: HeartHandshake, action: "reports.view" },
   { href: "/dashboard/oportunidades", label: "Licitaciones", icon: Megaphone, action: "orders.view" },
   { href: "/dashboard/reports", label: "Reportes", icon: BarChart3, action: "reports.view" },
   { href: "/dashboard/branches", label: "Sucursales", icon: Building2, action: "branches.manage" },
