@@ -542,6 +542,7 @@ export const createManual = mutation({
     ),
     tableSessionId: v.optional(v.id("tableSessions")),
     isTableOrder: v.optional(v.boolean()),
+    couponCode: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     if (!args.pickupName.trim()) {
@@ -590,6 +591,50 @@ export const createManual = mutation({
     const pickupName = args.pickupName.trim();
     const stage = await resolveInitialStage(ctx, args.vendorId, branch._id);
 
+    // Aplicar cupón (si corresponde): valida, calcula descuento, registra
+    // la redención y suma la conversión a la campaña ligada.
+    let finalTotal = totalAmount;
+    let discountAmount: number | undefined;
+    let appliedCode: string | undefined;
+    if (args.couponCode && args.couponCode.trim()) {
+      const code = args.couponCode.trim().toUpperCase();
+      const coupon = await ctx.db
+        .query("coupons")
+        .withIndex("byVendorAndCode", (q) =>
+          q.eq("vendorId", args.vendorId).eq("code", code),
+        )
+        .unique();
+      const now = Date.now();
+      const usable =
+        coupon !== null &&
+        coupon.active &&
+        (coupon.startsAt === undefined || now >= coupon.startsAt) &&
+        (coupon.endsAt === undefined || now <= coupon.endsAt) &&
+        (coupon.usageLimit === undefined ||
+          coupon.redeemedCount < coupon.usageLimit);
+      if (!usable || coupon === null) {
+        throw new Error("Cupón inválido o expirado");
+      }
+      const d =
+        coupon.discountType === "percentage"
+          ? Math.round((totalAmount * coupon.discountValue) / 100)
+          : Math.min(coupon.discountValue, totalAmount);
+      discountAmount = d;
+      appliedCode = coupon.code;
+      finalTotal = Math.max(0, totalAmount - d);
+      await ctx.db.patch(coupon._id, {
+        redeemedCount: coupon.redeemedCount + 1,
+      });
+      if (coupon.campaignId) {
+        const campaign = await ctx.db.get(coupon.campaignId);
+        if (campaign !== null) {
+          await ctx.db.patch(coupon.campaignId, {
+            conversionsCount: (campaign.conversionsCount ?? 0) + 1,
+          });
+        }
+      }
+    }
+
     const orderId = await ctx.db.insert("orders", {
       vendorId: args.vendorId,
       branchId: branch._id,
@@ -601,7 +646,9 @@ export const createManual = mutation({
       paymentStatus: "pending",
       paymentMethod,
       paymentId: undefined,
-      totalAmount,
+      totalAmount: finalTotal,
+      couponCode: appliedCode,
+      discountAmount,
       items: validatedItems,
       note: args.note,
       pickupName,

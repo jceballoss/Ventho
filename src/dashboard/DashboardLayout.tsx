@@ -57,6 +57,7 @@ const gastronomicNavItems: NavItem[] = [
   { href: "/dashboard/stock", label: "Stock", icon: Package, action: "stock.manage" },
   { href: "/dashboard/inventory", label: "Inventario", icon: Boxes, action: "stock.manage" },
   { href: "/dashboard/promotions", label: "Promociones", icon: Tag, action: "promotions.manage" },
+  { href: "/dashboard/marketing", label: "Marketing", icon: Megaphone, action: "promotions.manage" },
   { href: "/dashboard/oportunidades", label: "Licitaciones", icon: Megaphone, action: "orders.view" },
   { href: "/dashboard/reports", label: "Reportes", icon: BarChart3, action: "reports.view" },
   { href: "/dashboard/branches", label: "Sucursales", icon: Building2, action: "branches.manage" },

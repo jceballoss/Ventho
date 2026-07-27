@@ -24,6 +24,7 @@ import type * as invitations from "../invitations.js";
 import type * as lib_timezone from "../lib/timezone.js";
 import type * as licitacionSlug from "../licitacionSlug.js";
 import type * as licitaciones from "../licitaciones.js";
+import type * as marketing from "../marketing.js";
 import type * as menu from "../menu.js";
 import type * as mercadopago from "../mercadopago.js";
 import type * as migrateBranches from "../migrateBranches.js";
@@ -73,6 +74,7 @@ declare const fullApi: ApiFromModules<{
   "lib/timezone": typeof lib_timezone;
   licitacionSlug: typeof licitacionSlug;
   licitaciones: typeof licitaciones;
+  marketing: typeof marketing;
   menu: typeof menu;
   mercadopago: typeof mercadopago;
   migrateBranches: typeof migrateBranches;

@@ -129,6 +129,7 @@ export function ManualOrderDialog({
   const [pickupName, setPickupName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [note, setNote] = useState("");
+  const [couponCode, setCouponCode] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cash");
   const [tableSessionId, setTableSessionId] = useState<string>("none");
   const [search, setSearch] = useState("");
@@ -150,6 +151,7 @@ export function ManualOrderDialog({
     setPickupName("");
     setCustomerPhone("");
     setNote("");
+    setCouponCode("");
     setPaymentMethod("cash");
     setTableSessionId("none");
     setSearch("");
@@ -336,6 +338,7 @@ export function ManualOrderDialog({
             ? (tableSessionId as Id<"tableSessions">)
             : undefined,
         isTableOrder: tableSessionId !== "none" ? true : undefined,
+        couponCode: couponCode.trim() || undefined,
       });
 
       toast.success(`Pedido #${result.orderNumber} creado`);
@@ -589,6 +592,16 @@ export function ManualOrderDialog({
                   placeholder="Ej: Sin cebolla"
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
+                  className="h-11 bg-card!"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="manual-coupon">Cupón (opcional)</Label>
+                <Input
+                  id="manual-coupon"
+                  placeholder="Ej: VERANO10"
+                  value={couponCode}
+                  onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
                   className="h-11 bg-card!"
                 />
               </div>
