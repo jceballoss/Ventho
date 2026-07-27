@@ -1046,6 +1046,13 @@ export const transition = mutation({
     const firstTimeClosed =
       newStatus === "picked_up" && prevStatus !== "picked_up";
 
+    // Fidelización: acumular puntos al cerrar el pedido por primera vez.
+    if (firstTimeClosed) {
+      await ctx.runMutation(internal.loyalty.accrueForOrder, {
+        orderId: args.orderId,
+      });
+    }
+
     // Create order event
     await ctx.db.insert("orderEvents", {
       orderId: args.orderId,

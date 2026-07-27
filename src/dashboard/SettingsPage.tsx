@@ -67,6 +67,9 @@ export function SettingsPage() {
   const [prepTime, setPrepTime] = useState("15");
   const [tipEnabled, setTipEnabled] = useState(false);
   const [tipPercents, setTipPercents] = useState("10, 15, 20");
+  const [loyaltyEnabled, setLoyaltyEnabled] = useState(false);
+  const [loyaltyPointsPer100, setLoyaltyPointsPer100] = useState("1");
+  const [loyaltyRedeemValue, setLoyaltyRedeemValue] = useState("1");
   const [initialized, setInitialized] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -129,6 +132,11 @@ export function SettingsPage() {
     setPaymentMode(activeConfig.paymentMode ?? "pay_after");
     setTipEnabled(activeConfig.tipEnabled ?? false);
     setTipPercents((activeConfig.tipSuggestedPercents ?? [10, 15, 20]).join(", "));
+    setLoyaltyEnabled(activeConfig.loyaltyEnabled ?? false);
+    setLoyaltyPointsPer100(
+      String(Math.round((activeConfig.loyaltyPointsPerCurrency ?? 0.01) * 100)),
+    );
+    setLoyaltyRedeemValue(String(activeConfig.loyaltyRedeemValue ?? 1));
     setInitialized(true);
   }
 
@@ -185,6 +193,8 @@ export function SettingsPage() {
       .split(",")
       .map((s) => Number(s.trim()))
       .filter((n) => Number.isFinite(n) && n > 0);
+    const parsedPointsPerCurrency = (Number(loyaltyPointsPer100) || 0) / 100;
+    const parsedRedeemValue = Number(loyaltyRedeemValue) || 1;
     setSaving(true);
     try {
       let logoStorageId = removingLogo ? undefined : vendor.logoStorageId;
@@ -253,6 +263,13 @@ export function SettingsPage() {
           tipSuggestedPercents: branch
             ? vendor.config.tipSuggestedPercents
             : parsedTipPercents,
+          loyaltyEnabled: branch ? vendor.config.loyaltyEnabled : loyaltyEnabled,
+          loyaltyPointsPerCurrency: branch
+            ? vendor.config.loyaltyPointsPerCurrency
+            : parsedPointsPerCurrency,
+          loyaltyRedeemValue: branch
+            ? vendor.config.loyaltyRedeemValue
+            : parsedRedeemValue,
         },
       });
 
@@ -269,6 +286,9 @@ export function SettingsPage() {
             mercadoPago: branch.config.mercadoPago,
             tipEnabled,
             tipSuggestedPercents: parsedTipPercents,
+            loyaltyEnabled,
+            loyaltyPointsPerCurrency: parsedPointsPerCurrency,
+            loyaltyRedeemValue: parsedRedeemValue,
           },
         });
       }
@@ -783,6 +803,61 @@ export function SettingsPage() {
                   className="h-11"
                 />
               </Field>
+            )}
+          </SettingsSection>
+        )}
+
+        {/* Fidelización */}
+        {!isProductora && (
+          <SettingsSection
+            title="Fidelización"
+            description="Sumá puntos por cada compra y permití canjearlos por descuentos."
+          >
+            <div className="flex items-center justify-between gap-4 rounded-lg border bg-secondary/40 p-3">
+              <div>
+                <p className="text-sm font-semibold">Programa de puntos</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  Acumula puntos automáticamente al cerrar cada pedido.
+                </p>
+              </div>
+              <Switch
+                checked={loyaltyEnabled}
+                onCheckedChange={setLoyaltyEnabled}
+                aria-label="Programa de puntos"
+              />
+            </div>
+
+            {loyaltyEnabled && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field>
+                  <FieldLabel htmlFor="loyaltyPoints">
+                    Puntos por cada $100 gastados
+                  </FieldLabel>
+                  <Input
+                    id="loyaltyPoints"
+                    type="number"
+                    min="0"
+                    step="0.1"
+                    value={loyaltyPointsPer100}
+                    onChange={(e) => setLoyaltyPointsPer100(e.target.value)}
+                    className="h-11"
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="loyaltyRedeem">
+                    Valor de cada punto al canjear ($)
+                  </FieldLabel>
+                  <Input
+                    id="loyaltyRedeem"
+                    type="number"
+                    min="0"
+                    step="0.1"
+                    value={loyaltyRedeemValue}
+                    onChange={(e) => setLoyaltyRedeemValue(e.target.value)}
+                    className="h-11"
+                  />
+                </Field>
+              </div>
             )}
           </SettingsSection>
         )}

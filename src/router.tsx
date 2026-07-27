@@ -21,6 +21,7 @@ import { TableOrderPickerPage } from "@/orders/TableOrderPickerPage";
 import { StockPage } from "@/menu/StockPage";
 import { InventoryPage } from "@/inventory/InventoryPage";
 import { MarketingPage } from "@/marketing/MarketingPage";
+import { LoyaltyPage } from "@/loyalty/LoyaltyPage";
 import { PromotionsPage } from "@/menu/PromotionsPage";
 import { MenuBuilderPage } from "@/menu/MenuBuilderPage";
 import { ReportsPage } from "@/dashboard/ReportsPage";
@@ -123,6 +124,7 @@ export const router = createBrowserRouter([
       { path: "/dashboard/inventory", element: <InventoryPage /> },
       { path: "/dashboard/promotions", element: <PromotionsPage /> },
       { path: "/dashboard/marketing", element: <MarketingPage /> },
+      { path: "/dashboard/loyalty", element: <LoyaltyPage /> },
       { path: "/dashboard/reports", element: <ReportsPage /> },
       { path: "/dashboard/settings", element: <SettingsPage /> },
       { path: "/dashboard/branches", element: <BranchesPage /> },

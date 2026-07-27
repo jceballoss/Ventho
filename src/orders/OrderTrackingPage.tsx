@@ -13,6 +13,7 @@ import {
 import { toast } from "sonner";
 import { api } from "../../convex/_generated/api";
 import { StatusStepper } from "./StatusStepper";
+import { CustomerLoyaltyCard } from "@/loyalty/CustomerLoyaltyCard";
 import type { Id } from "../../convex/_generated/dataModel";
 
 function formatPrice(price: number): string {
@@ -211,6 +212,12 @@ export function OrderTrackingPage() {
             </>
           )}
         </section>
+
+        {/* Loyalty balance (client) */}
+        <CustomerLoyaltyCard
+          vendorId={order.vendorId}
+          phone={order.customerPhone ?? undefined}
+        />
 
         {/* Order detail */}
         <section className="rounded-xl border border-border bg-card p-4 shadow-rest">
