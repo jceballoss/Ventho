@@ -33,6 +33,15 @@ import { useActiveBranch } from "@/shared/hooks/useActiveBranch";
 // ── Helpers ────────────────────────────────────────────────────────────────
 const money = (n: number) => `$${Math.round(n).toLocaleString("es")}`;
 
+function formatMin(ms: number): string {
+  const totalSec = Math.round(ms / 1000);
+  if (totalSec < 60) return `${totalSec}s`;
+  const m = Math.floor(totalSec / 60);
+  if (m < 60) return `${m}m`;
+  const h = Math.floor(m / 60);
+  return `${h}h ${m % 60}m`;
+}
+
 function formatPrep(ms: number | null): string {
   if (ms == null) return "—";
   const totalSec = Math.round(ms / 1000);
@@ -148,6 +157,11 @@ export function ReportsPage() {
           to: to ?? Date.now(),
         }
       : "skip",
+  );
+
+  const kpis = useQuery(
+    api.reports.stageKpis,
+    vendor ? { vendorId: vendor._id, branchId: branch?._id, from, to } : "skip",
   );
 
   // Hourly chart data: window from first to last active hour
@@ -357,6 +371,83 @@ export function ReportsPage() {
               )}
             </div>
           </section>
+
+          {/* KPIs por etapa (agnóstico al ciclo de vida) */}
+          {kpis && kpis.stages.length > 0 && (
+            <section>
+              <p className={SECTION_LABEL}>Operación por etapa</p>
+              <div className="grid gap-4 lg:grid-cols-3">
+                <div className={`${CARD} p-5 lg:col-span-2`}>
+                  <h2 className="mb-4 text-base font-semibold">
+                    Tiempo promedio por etapa
+                  </h2>
+                  <ul className="space-y-2">
+                    {kpis.stages.map((s) => {
+                      const isBottleneck =
+                        kpis.bottleneck?.stageId === s.stageId;
+                      return (
+                        <li
+                          key={s.stageId}
+                          className="flex items-center gap-3 rounded-lg border bg-secondary/30 px-3 py-2.5"
+                        >
+                          <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                            {s.name}
+                            {isBottleneck && (
+                              <span className="ml-2 rounded-full bg-[var(--status-cancelled-light)] px-2 py-0.5 text-[10px] font-semibold text-[var(--status-cancelled)]">
+                                Cuello de botella
+                              </span>
+                            )}
+                          </span>
+                          {s.targetMinutes !== undefined && (
+                            <span
+                              className="text-xs tabular-nums"
+                              style={{
+                                color:
+                                  s.breachRate > 0.25
+                                    ? "var(--status-cancelled)"
+                                    : "var(--muted-foreground)",
+                              }}
+                            >
+                              {Math.round(s.breachRate * 100)}% sobre umbral
+                            </span>
+                          )}
+                          <span className="shrink-0 text-sm font-semibold tabular-nums">
+                            {formatMin(s.avgMs)}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+
+                <div className="grid gap-4">
+                  <div className={`${CARD} flex flex-col justify-between gap-2 p-5`}>
+                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                      Rotación de mesas
+                    </p>
+                    <p className="text-3xl font-bold tracking-tight tabular-nums">
+                      {kpis.tableMetrics.turnsPerTable}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {kpis.tableMetrics.sessions} sesiones ·{" "}
+                      {kpis.tableMetrics.avgSessionMin} min promedio
+                    </p>
+                  </div>
+                  <div className={`${CARD} flex flex-col justify-between gap-2 p-5`}>
+                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                      Ticket por mesa
+                    </p>
+                    <p className="text-3xl font-bold tracking-tight tabular-nums">
+                      {money(kpis.tableMetrics.avgTableTicket)}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Promedio por sesión de mesa cerrada.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
 
           {/* Propinas por garzón */}
           {tips && (tips.rows.length > 0 || tips.unassigned > 0) && (
