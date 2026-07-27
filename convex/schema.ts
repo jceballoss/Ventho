@@ -408,6 +408,9 @@ export default defineSchema({
     paymentMethod: v.optional(v.string()),
     paymentId: v.optional(v.string()),
     totalAmount: v.number(),
+    // Descuento aplicado por cupón (informativo; totalAmount ya lo refleja).
+    couponCode: v.optional(v.string()),
+    discountAmount: v.optional(v.number()),
     items: v.array(
       v.object({
         productId: v.id("products"),
@@ -717,4 +720,90 @@ export default defineSchema({
     .index("byVendor", ["vendorId"])
     .index("byBranch", ["branchId"])
     .index("byGarzon", ["garzonStaffId"]),
+
+  // --- Cupones medibles ---
+  coupons: defineTable({
+    vendorId: v.id("vendors"),
+    branchId: v.optional(v.id("branches")),
+    code: v.string(), // unico por vendor (mayusculas)
+    discountType: v.union(v.literal("percentage"), v.literal("fixed")),
+    discountValue: v.number(),
+    active: v.boolean(),
+    startsAt: v.optional(v.number()),
+    endsAt: v.optional(v.number()),
+    usageLimit: v.optional(v.number()),
+    redeemedCount: v.number(),
+    campaignId: v.optional(v.id("campaigns")),
+  })
+    .index("byVendor", ["vendorId"])
+    .index("byVendorAndCode", ["vendorId", "code"]),
+
+  // --- Campanias de marketing directo (promos push) ---
+  campaigns: defineTable({
+    vendorId: v.id("vendors"),
+    branchId: v.optional(v.id("branches")),
+    name: v.string(),
+    message: v.string(),
+    channels: v.array(v.string()), // "in_app" | "whatsapp" | "sms"
+    // Segmentacion de audiencia.
+    segment: v.object({
+      type: v.union(
+        v.literal("all"),
+        v.literal("frequency"),
+        v.literal("avg_ticket"),
+        v.literal("consumption"),
+      ),
+      minVisits: v.optional(v.number()),
+      minAvgTicket: v.optional(v.number()),
+      minTotalSpent: v.optional(v.number()),
+    }),
+    scheduledAt: v.optional(v.number()),
+    status: v.union(
+      v.literal("draft"),
+      v.literal("scheduled"),
+      v.literal("sent"),
+    ),
+    couponId: v.optional(v.id("coupons")),
+    sentAt: v.optional(v.number()),
+    recipientsCount: v.optional(v.number()),
+    conversionsCount: v.optional(v.number()),
+    createdBy: v.id("users"),
+    createdAt: v.number(),
+  })
+    .index("byVendor", ["vendorId"])
+    .index("byBranch", ["branchId"])
+    .index("byStatus", ["status"]),
+
+  // --- Destinatarios de campania (tracking de envio/conversion) ---
+  campaignRecipients: defineTable({
+    campaignId: v.id("campaigns"),
+    vendorId: v.id("vendors"),
+    userId: v.optional(v.id("users")),
+    phone: v.optional(v.string()),
+    channel: v.string(),
+    status: v.union(
+      v.literal("pending"),
+      v.literal("sent"),
+      v.literal("failed"),
+    ),
+    sentAt: v.optional(v.number()),
+  })
+    .index("byCampaign", ["campaignId"])
+    .index("byVendor", ["vendorId"]),
+
+  // --- Fidelización: cuenta de puntos por cliente (base para segmentación) ---
+  loyaltyAccounts: defineTable({
+    vendorId: v.id("vendors"),
+    userId: v.optional(v.id("users")),
+    phone: v.optional(v.string()),
+    name: v.optional(v.string()),
+    points: v.number(),
+    visits: v.number(),
+    totalSpent: v.number(),
+    lastVisitAt: v.optional(v.number()),
+    tier: v.optional(v.string()),
+  })
+    .index("byVendor", ["vendorId"])
+    .index("byVendorAndUser", ["vendorId", "userId"])
+    .index("byVendorAndPhone", ["vendorId", "phone"]),
 });
